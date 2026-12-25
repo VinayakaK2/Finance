@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-12-25 (UTC)  
 **Repository:** `VinayakaK2/Finance` (`main`)  
-**Overall status:** Application complete, fully verified locally (unit, PG17 integration, live Playwright E2E, security Round 2, code review Round 2, backup/restore drill), Supabase PostgreSQL schema migrated and locked down, Vercel frontend deployment pending/in progress, Render backend deployment awaiting human setup and secrets.
+**Overall status:** Application complete, verified locally (`pytest` 26/26, `vitest` 37/37, live Playwright E2E `ALL_E2E_PASSED`, Security R2 `0 open P0/P1/P2`, Code Review R2 all P1/P2 closed, backup/restore drill PASS), Supabase PG (`dudvuoinkdyetcipwknf`) migrated and RLS-locked, **Vercel frontend deployed live** (`https://finance-ledger-wheat.vercel.app`), **Render backend awaiting human setup/secrets** (`render.yaml` & `backend/Dockerfile` verified).
 
 ---
 
@@ -23,7 +23,7 @@
 | Phase 10 | Completion & Reconciliation | Done | Separate non-cash `completion_adjustments` (zero fake entries/interest), checkbox confirmation, Owner-only policy-gated reopen |
 | Phase 11 | Dashboard & Reports | Done | Plain-text Dashboard (no Today's Collection / progress bars / charts), 7 reports + full-filter formula-safe UTF-8 BOM CSV exports |
 | Phase 12 | Full-System Quality Audit | Done | Backend `pytest` **26/26** (90% cov), Frontend `vitest` **37/37**, `tsc`/`eslint`/`next build` PASS, Docker build PASS, live Playwright E2E **ALL_E2E_PASSED** (`TC-M01`–`TC-M12`), Security R2 **0 open P0/P1/P2**, Code Review R2 **all P1/P2 closed**, backup/restore drill PASS (`invariant_diff=0.00`), secret scan PASS |
-| Phase 13 | Production Deployment & Handover | In Progress | **Supabase PG (`dudvuoinkdyetcipwknf`):** migrations `0001_initial_schema` & `0002_immutability_triggers` applied & verified (11 tables, RLS enabled, 0 policies, 6 triggers). **Vercel:** linking/deploying `frontend/`. **Render:** `render.yaml` & `backend/Dockerfile` ready; requires human account login, secret entry, and `BACKEND_INTERNAL_URL` wiring back to Vercel. |
+| Phase 13 | Production Deployment & Handover | Human Boundary | **Supabase PG (`dudvuoinkdyetcipwknf`):** migrations `0001_initial_schema` & `0002_immutability_triggers` applied & verified (11 tables, RLS enabled, 0 policies, 6 triggers). **Vercel (`finance-ledger`):** deployed `READY` at `https://finance-ledger-wheat.vercel.app` (`/login` 200, `/icon.svg` 200, CSP+HSTS verified; `/api/v1/health/live` safely returns `PROXY_MISCONFIGURED` until `BACKEND_INTERNAL_URL` is set). **Render:** `render.yaml` & `backend/Dockerfile` ready; requires human account login, secret entry, Owner creation, and wiring `BACKEND_INTERNAL_URL` back to Vercel. |
 
 ---
 

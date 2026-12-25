@@ -156,7 +156,7 @@ function AppContextProvider({ children }: { children: React.ReactNode }) {
   const settingsQuery = useQuery({
     queryKey: ["settings"],
     queryFn: () => apiRequest<BusinessSettingsDTO>("/settings"),
-    enabled: user !== null && !isSessionExpired,
+    enabled: user !== null && !user.must_change_password && !isSessionExpired,
     staleTime: 60_000,
   });
 
@@ -269,21 +269,23 @@ function AppContextProvider({ children }: { children: React.ReactNode }) {
       {/* Transient success toasts */}
       {toasts.length > 0 ? (
         <div
-          className="fixed bottom-4 right-4 z-[60] flex max-w-sm flex-col gap-2"
+          className="fixed bottom-5 right-5 z-[60] flex max-w-sm flex-col gap-2.5"
           aria-live="off"
         >
           {toasts.map((toast) => (
             <div
               key={toast.id}
-              className="flex items-center gap-2 rounded-[var(--radius-md)] border border-[var(--color-ok-border)] bg-[var(--color-ok-bg)] px-3.5 py-2.5 text-sm font-medium text-[var(--color-ok-text)] shadow-[var(--shadow-popover)]"
+              className="animate-toast-in flex items-center gap-2.5 rounded-xl border border-[#1e293b] bg-[#0f172a] px-4 py-3 text-sm font-medium text-white shadow-[var(--shadow-modal)]"
             >
-              <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span className="flex-1">{toast.text}</span>
+              <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-emerald-500/20 text-emerald-400">
+                <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+              </span>
+              <span className="flex-1 leading-snug">{toast.text}</span>
               <button
                 type="button"
                 aria-label="Dismiss notification"
                 onClick={() => setToasts((prev) => prev.filter((t) => t.id !== toast.id))}
-                className="rounded p-0.5 hover:bg-black/5 cursor-pointer"
+                className="rounded-lg p-1 text-slate-400 transition-colors hover:bg-white/10 hover:text-white cursor-pointer"
               >
                 <X className="h-3.5 w-3.5" aria-hidden="true" />
               </button>

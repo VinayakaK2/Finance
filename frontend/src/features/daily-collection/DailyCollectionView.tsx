@@ -832,12 +832,15 @@ export function DailyCollectionView() {
   return (
     <div className="space-y-4 pb-24">
       {/* Header */}
-      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[var(--color-border-subtle)] pb-4">
+      <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
+          <p className="text-xs font-semibold uppercase tracking-[0.08em] text-[#059669]">
+            Nightly Operations
+          </p>
           <h1
             id="main-heading"
             tabIndex={-1}
-            className="text-[22px] font-semibold leading-tight tracking-tight text-[var(--color-text-primary)]"
+            className="mt-1 text-[26px] font-semibold leading-tight tracking-tight text-[var(--color-text-primary)]"
           >
             Daily Collection
           </h1>
@@ -855,9 +858,9 @@ export function DailyCollectionView() {
             )}
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2.5">
           <Button variant="secondary" onClick={() => setBackdatedOpen(true)}>
-            <Clock className="h-4 w-4" aria-hidden="true" />
+            <Clock className="h-4 w-4 text-slate-600" aria-hidden="true" />
             Backdated Entry
           </Button>
           <Button variant="primary" onClick={() => openNewLoanModal(null)}>
@@ -892,7 +895,7 @@ export function DailyCollectionView() {
       {metrics.overpaymentLoanIds.size > 0 ? (
         <div
           role="alert"
-          className="flex items-center gap-2 rounded-[var(--radius-md)] border border-[var(--color-err-border)] bg-[var(--color-err-bg)] px-4 py-2.5 text-sm font-medium text-[var(--color-err-text)]"
+          className="animate-fade-up flex items-center gap-2 rounded-[var(--radius-md)] border border-[var(--color-err-border)] bg-[var(--color-err-bg)] px-4 py-2.5 text-sm font-medium text-[var(--color-err-text)]"
         >
           <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
           <span>
@@ -902,8 +905,52 @@ export function DailyCollectionView() {
         </div>
       ) : null}
 
+      {/* Read-Only Summary Mini Cards */}
+      {rows.length > 0 ? (
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <div className="surface-card px-4 py-3.5">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--color-text-muted)]">
+              Active Loans
+            </p>
+            <p className="num mt-1 text-xl font-semibold text-[var(--color-text-primary)]">
+              {rows.length}
+            </p>
+            <p className="text-[11px] text-[var(--color-text-muted)]">
+              {metrics.recordedOrSavedCount} already saved
+            </p>
+          </div>
+          <div className="surface-card px-4 py-3.5">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#047857]">
+              Paid (Pending)
+            </p>
+            <p className="num mt-1 text-xl font-semibold text-[#047857]">
+              {metrics.paidPendingCount}
+            </p>
+            <p className="text-[11px] text-[var(--color-text-muted)]">Ready to submit</p>
+          </div>
+          <div className="surface-card px-4 py-3.5">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#92400e]">
+              Not Paid (Pending)
+            </p>
+            <p className="num mt-1 text-xl font-semibold text-[#92400e]">
+              {metrics.notPaidPendingCount}
+            </p>
+            <p className="text-[11px] text-[var(--color-text-muted)]">Recorded as ₹0</p>
+          </div>
+          <div className="surface-card px-4 py-3.5">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#1d4ed8]">
+              Pending Total Cash
+            </p>
+            <p className="num mt-1 text-xl font-semibold text-[var(--color-text-primary)]">
+              {formatInr(metrics.pendingCashPaise)}
+            </p>
+            <p className="text-[11px] text-[var(--color-text-muted)]">Across pending rows</p>
+          </div>
+        </div>
+      ) : null}
+
       {/* Search & Filter Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="surface-card flex flex-wrap items-center justify-between gap-3 px-4 py-3">
         <search className="w-full sm:max-w-sm">
           <form
             onSubmit={(e) => {
@@ -923,13 +970,13 @@ export function DailyCollectionView() {
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search Kannada name or extra name…"
               aria-label="Search daily collection borrowers"
-              className="touch-input h-9 w-full rounded-[var(--radius-md)] border border-[var(--color-border-control)] bg-[var(--color-bg-surface)] pl-9 pr-3 text-sm text-[var(--color-text-primary)]"
+              className="touch-input h-10 w-full rounded-[var(--radius-md)] border border-[#cbd5e1] bg-[#fbfcfe] pl-9 pr-3 text-sm text-[var(--color-text-primary)] transition-all hover:border-[#94a3b8] focus:border-[var(--color-accent-blue)] focus:bg-white focus:outline-none focus:ring-4 focus:ring-blue-500/12"
             />
           </form>
         </search>
 
         <div
-          className="inline-flex rounded-[var(--radius-md)] border border-[var(--color-border-control)] bg-[var(--color-bg-surface)] p-0.5 text-xs font-semibold"
+          className="inline-flex rounded-xl border border-[#e2e8f0] bg-[#f1f5f9] p-1 text-xs font-semibold"
           role="group"
           aria-label="Filter collection status"
         >
@@ -939,10 +986,10 @@ export function DailyCollectionView() {
               type="button"
               aria-pressed={statusFilter === tab}
               onClick={() => setStatusFilter(tab)}
-              className={`rounded px-3 py-1.5 cursor-pointer ${
+              className={`rounded-lg px-3.5 py-1.5 transition-all cursor-pointer ${
                 statusFilter === tab
-                  ? "bg-[var(--color-action-primary)] text-white"
-                  : "text-[var(--color-text-secondary)] hover:bg-[var(--color-bg-subtle)]"
+                  ? "bg-white text-[var(--color-text-primary)] shadow-[0_1px_3px_rgb(15_23_42/0.12)]"
+                  : "text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)]"
               }`}
             >
               {tab === "ALL" ? "All" : tab === "PAID" ? "Paid" : "Not Paid"}
@@ -950,31 +997,6 @@ export function DailyCollectionView() {
           ))}
         </div>
       </div>
-
-      {/* Live Summary Strip */}
-      {rows.length > 0 ? (
-        <p className="num text-xs sm:text-sm text-[var(--color-text-secondary)]">
-          <strong className="text-[var(--color-text-primary)]">{rows.length}</strong> Active
-          Loans
-          <span className="mx-2 text-[var(--color-text-disabled)]">·</span>
-          <strong className="text-[var(--color-ok-text)]">
-            {metrics.paidPendingCount}
-          </strong>{" "}
-          Paid (pending)
-          <span className="mx-2 text-[var(--color-text-disabled)]">·</span>
-          <strong className="text-[var(--color-warn-text)]">
-            {metrics.notPaidPendingCount}
-          </strong>{" "}
-          Not Paid (pending)
-          <span className="mx-2 text-[var(--color-text-disabled)]">·</span>
-          {metrics.recordedOrSavedCount} Saved / Recorded
-          <span className="mx-2 text-[var(--color-text-disabled)]">·</span>
-          Pending Total:{" "}
-          <strong className="text-[var(--color-text-primary)]">
-            {formatInr(metrics.pendingCashPaise)}
-          </strong>
-        </p>
-      ) : null}
 
       {/* Table States */}
       {dailyQuery.isError ? (
@@ -1073,8 +1095,8 @@ export function DailyCollectionView() {
       {/* Sticky Bottom Submit Footer Bar */}
       {rows.length > 0 ? (
         <div
-          className="fixed bottom-0 left-0 right-0 z-30 border-t border-[var(--color-border-subtle)] bg-[var(--color-bg-surface)] px-4 py-3 shadow-[0_-4px_12px_rgb(15_23_42_/_0.06)] lg:left-[220px]"
-          style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}
+          className="fixed bottom-0 left-0 right-0 z-30 border-t border-[var(--color-border-subtle)] bg-white/92 px-4 py-3.5 shadow-[var(--shadow-dock)] backdrop-blur-md lg:left-[248px]"
+          style={{ paddingBottom: "max(0.875rem, env(safe-area-inset-bottom))" }}
         >
           <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-3">
             <div className="num text-xs sm:text-sm text-[var(--color-text-secondary)]">

@@ -61,11 +61,14 @@ export default function SettingsPage() {
 
   return (
     <div className="max-w-3xl space-y-6">
-      <div className="border-b border-[var(--color-border-subtle)] pb-4">
+      <div className="space-y-1">
+        <p className="text-xs font-semibold uppercase tracking-[0.08em] text-[#1d4ed8]">
+          Configuration
+        </p>
         <h1
           id="main-heading"
           tabIndex={-1}
-          className="text-[22px] font-semibold tracking-tight text-[var(--color-text-primary)]"
+          className="text-[26px] font-semibold tracking-tight text-[var(--color-text-primary)]"
         >
           Settings
         </h1>
@@ -90,7 +93,7 @@ export default function SettingsPage() {
           }}
         />
       ) : (
-        <div className="rounded-[var(--radius-md)] border border-[var(--color-border-subtle)] bg-[var(--color-bg-surface)] p-5 space-y-3">
+        <div className="surface-card p-6 space-y-3">
           <div className="skeleton-bar h-5 w-40" />
           <div className="skeleton-bar h-10 w-full" />
           <div className="skeleton-bar h-10 w-2/3" />
@@ -98,7 +101,7 @@ export default function SettingsPage() {
       )}
 
       {/* User Profile & Session */}
-      <section className="rounded-[var(--radius-md)] border border-[var(--color-border-subtle)] bg-[var(--color-bg-surface)] p-5 space-y-3">
+      <section className="surface-card p-6 space-y-3.5">
         <h2 className="text-base font-semibold text-[var(--color-text-primary)]">
           User Profile &amp; Session
         </h2>
@@ -130,7 +133,7 @@ export default function SettingsPage() {
 
       {/* Owner-Only User Management */}
       {isOwner ? (
-        <section className="rounded-[var(--radius-md)] border border-[var(--color-border-subtle)] bg-[var(--color-bg-surface)] p-5 space-y-3">
+        <section className="surface-card p-6 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 className="text-base font-semibold text-[var(--color-text-primary)]">
@@ -200,7 +203,7 @@ export default function SettingsPage() {
       ) : null}
 
       {/* Backup & Export Info */}
-      <section className="rounded-[var(--radius-md)] border border-[var(--color-border-subtle)] bg-[var(--color-bg-surface)] p-5 space-y-2">
+      <section className="surface-card p-6 space-y-2.5">
         <h2 className="text-base font-semibold text-[var(--color-text-primary)]">
           Backup &amp; Export Information
         </h2>
@@ -519,7 +522,7 @@ function BusinessSettingsForm({
   return (
     <form
       onSubmit={handleSaveSettings}
-      className="space-y-5 rounded-[var(--radius-md)] border border-[var(--color-border-subtle)] bg-[var(--color-bg-surface)] p-5"
+      className="surface-card space-y-5 p-6"
     >
       {saveError ? <ErrorBanner message={saveError} /> : null}
 

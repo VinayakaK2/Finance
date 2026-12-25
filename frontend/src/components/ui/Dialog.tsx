@@ -93,11 +93,11 @@ export function Dialog({
     >
       {open ? (
         <div className="flex max-h-[inherit] h-full flex-col">
-          <div className="flex items-start justify-between gap-4 border-b border-[var(--color-border-subtle)] px-5 py-4 shrink-0">
+          <div className="flex items-start justify-between gap-4 border-b border-[var(--color-border-subtle)] bg-[#fbfcfe] px-6 py-4 shrink-0">
             <div className="min-w-0">
               <h1
                 id={titleId}
-                className="text-base font-semibold leading-snug text-[var(--color-text-primary)]"
+                className="text-base font-semibold leading-snug tracking-tight text-[var(--color-text-primary)]"
               >
                 {title}
               </h1>
@@ -114,14 +114,14 @@ export function Dialog({
               type="button"
               onClick={preventDismiss ? (onAttemptClose ?? onClose) : onClose}
               aria-label={closeLabel}
-              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--radius-md)] text-[var(--color-text-secondary)] hover:bg-[var(--color-bg-subtle)] cursor-pointer max-sm:h-10 max-sm:w-10"
+              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-transparent text-[var(--color-text-muted)] transition-colors hover:border-[var(--color-border-subtle)] hover:bg-white hover:text-[var(--color-text-primary)] cursor-pointer max-sm:h-10 max-sm:w-10"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
           </div>
-          <div className="flex-1 overflow-y-auto px-5 py-4">{children}</div>
+          <div className="flex-1 overflow-y-auto px-6 py-5">{children}</div>
           {footer ? (
-            <div className="flex flex-wrap items-center justify-end gap-2.5 border-t border-[var(--color-border-subtle)] bg-[var(--color-bg-canvas)] px-5 py-3 shrink-0">
+            <div className="flex flex-wrap items-center justify-end gap-2.5 border-t border-[var(--color-border-subtle)] bg-[#f8fafc] px-6 py-3.5 shrink-0">
               {footer}
             </div>
           ) : null}

@@ -76,13 +76,16 @@ export function MustChangePasswordGate({
   };
 
   return (
-    <div className="flex min-h-dvh items-center justify-center bg-[var(--color-bg-canvas)] px-4 py-10">
-      <div className="w-full max-w-[420px] rounded-[var(--radius-lg)] border border-[var(--color-border-subtle)] bg-[var(--color-bg-surface)] p-6 shadow-sm">
-        <div className="mb-5 space-y-1">
-          <p className="text-xs font-semibold uppercase tracking-wide text-[var(--color-action-primary)]">
+    <div className="auth-brand-panel flex min-h-dvh items-center justify-center px-4 py-10">
+      <div className="surface-card animate-pop-in w-full max-w-[430px] rounded-2xl p-7 shadow-[var(--shadow-modal)]">
+        <div className="mb-5 space-y-1.5">
+          <div className="mb-3 inline-flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#2563eb] to-[#059669] text-white shadow-md">
+            <span className="text-lg font-bold leading-none">₹</span>
+          </div>
+          <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-[#1d4ed8]">
             First-Time Security Step
           </p>
-          <h1 className="text-xl font-semibold text-[var(--color-text-primary)]">
+          <h1 className="text-2xl font-semibold tracking-tight text-[var(--color-text-primary)]">
             Set Your New Password
           </h1>
           <p className="text-sm text-[var(--color-text-secondary)]">

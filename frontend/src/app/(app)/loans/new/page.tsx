@@ -9,25 +9,27 @@ export default function NewLoanPage() {
 
   return (
     <div className="mx-auto max-w-2xl space-y-5">
-      <div className="border-b border-[var(--color-border-subtle)] pb-4">
-        <p className="text-xs font-medium text-[var(--color-text-muted)]">
-          <Link href="/loans" className="text-[var(--color-accent-blue)] hover:underline">
+      <div className="space-y-1.5">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--color-text-muted)]">
+          <Link href="/loans" className="text-[var(--color-accent-blue)] transition-colors hover:text-[var(--color-accent-blue-hover)] hover:underline">
             ← All Loans
           </Link>
+          <span className="mx-1.5 text-[var(--color-border-strong)]">/</span>
+          <span>Create Loan</span>
         </p>
         <h1
           id="main-heading"
           tabIndex={-1}
-          className="mt-1 text-[22px] font-semibold tracking-tight text-[var(--color-text-primary)]"
+          className="text-[26px] font-bold leading-tight tracking-[-0.025em] text-[var(--color-text-primary)]"
         >
           New Loan
         </h1>
-        <p className="mt-1 text-sm text-[var(--color-text-muted)]">
+        <p className="text-sm text-[var(--color-text-muted)]">
           Create a new borrower inline in Kannada or select an existing borrower.
         </p>
       </div>
 
-      <div className="rounded-[var(--radius-md)] border border-[var(--color-border-subtle)] bg-[var(--color-bg-surface)] p-5">
+      <div className="surface-card animate-fade-up p-5 sm:p-6">
         <NewLoanForm
           onCancel={() => router.back()}
           onSuccess={(loan) => router.push(`/loans/${loan.id}`)}

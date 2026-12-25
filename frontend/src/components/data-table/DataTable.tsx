@@ -46,14 +46,14 @@ export function SortableHeader({
     >
       <button
         type="button"
-        aria-description="Sortable"
         onClick={() => onSort(sortKey)}
         className={cn(
-          "flex h-full min-h-[38px] w-full items-center gap-1 px-3 py-2 text-xs font-semibold tracking-[0.02em] text-[var(--color-text-secondary)] hover:bg-[var(--color-border-subtle)]/50 cursor-pointer whitespace-nowrap",
+          "flex h-full min-h-[42px] w-full items-center gap-1.5 px-3.5 py-2.5 text-[0.7rem] font-bold uppercase tracking-[0.05em] text-[#475569] transition-colors hover:bg-[#e2e8f0]/55 hover:text-[#0f172a] cursor-pointer whitespace-nowrap",
           align === "end" ? "justify-end" : "justify-start"
         )}
       >
         <span>{label}</span>
+        <span className="visually-hidden"> (click to sort)</span>
         <span className="sort-indicator flex-col leading-none" aria-hidden="true">
           <ChevronUp className="sort-chevron-up -mb-1 h-3 w-3" />
           <ChevronDown className="sort-chevron-down -mt-1 h-3 w-3" />

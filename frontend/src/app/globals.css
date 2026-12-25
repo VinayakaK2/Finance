@@ -3,48 +3,70 @@
 :root {
   color-scheme: light;
 
-  /* Neutrals & Surfaces */
-  --color-bg-canvas: #f8fafc;
+  /* Neutrals & Layered Surfaces */
+  --color-bg-canvas: #f3f5f9;
   --color-bg-surface: #ffffff;
-  --color-bg-subtle: #f1f5f9;
-  --color-bg-hover: #f1f5f9;
+  --color-bg-subtle: #f1f4f9;
+  --color-bg-hover: #f5f8ff;
   --color-bg-sticky: #ffffff;
 
+  /* Dark Fintech Sidebar */
+  --color-sidebar-bg: #0b1220;
+  --color-sidebar-surface: #131c31;
+  --color-sidebar-border: #1e293b;
+  --color-sidebar-text: #cbd5e1;
+  --color-sidebar-text-muted: #94a3b8;
+  --color-sidebar-active-bg: linear-gradient(90deg, rgb(37 99 235 / 0.24), rgb(16 185 129 / 0.08));
+  --color-sidebar-active-border: #3b82f6;
+
+  /* Borders */
   --color-border-subtle: #e2e8f0;
-  --color-border-control: #64748b;
+  --color-border-card: #e5e9f2;
+  --color-border-control: #94a3b8;
+  --color-border-control-hover: #64748b;
   --color-border-strong: #334155;
 
+  /* Typography Ink */
   --color-text-primary: #0f172a;
   --color-text-secondary: #334155;
-  --color-text-muted: #475569;
-  --color-text-disabled: #64748b;
+  --color-text-muted: #526074;
+  --color-text-disabled: #7c8aa0;
 
   /* Brand & Action Accents */
-  --color-action-primary: #1e3a5f;
-  --color-action-primary-hover: #152a45;
+  --color-action-primary: #0f172a;
+  --color-action-primary-hover: #1e293b;
   --color-accent-blue: #1d4ed8;
+  --color-accent-blue-soft: #eff6ff;
   --color-nav-active-bg: #eff6ff;
 
-  /* Semantic Status Colors */
+  /* Semantic Status Colors (WCAG AA+) */
   --color-ok-text: #047857;
   --color-ok-bg: #ecfdf5;
   --color-ok-border: #6ee7b7;
+  --color-ok-solid: #059669;
 
   --color-warn-text: #92400e;
   --color-warn-bg: #fffbeb;
-  --color-warn-border: #f59e0b;
+  --color-warn-border: #fcd34d;
+  --color-warn-solid: #d97706;
 
   --color-err-text: #b91c1c;
   --color-err-bg: #fef2f2;
-  --color-err-border: #ef4444;
+  --color-err-border: #fca5a5;
+  --color-err-solid: #dc2626;
 
   --color-done-text: #3730a3;
   --color-done-bg: #eef2ff;
   --color-done-border: #a5b4fc;
+  --color-done-solid: #4f46e5;
+
+  --color-info-text: #0369a1;
+  --color-info-bg: #f0f9ff;
+  --color-info-border: #7dd3fc;
 
   --color-neutral-text: #334155;
   --color-neutral-bg: #f1f5f9;
-  --color-neutral-border: #94a3b8;
+  --color-neutral-border: #cbd5e1;
 
   /* Typography */
   --font-sans: var(--font-inter), "Noto Sans Kannada", "Inter", system-ui, -apple-system,
@@ -53,12 +75,19 @@
     "Nirmala UI", sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
-  /* Radius & Elevation */
-  --radius-md: 6px;
-  --radius-lg: 8px;
-  --shadow-popover: 0 4px 12px rgb(15 23 42 / 0.08);
-  --shadow-modal: 0 16px 40px rgb(15 23 42 / 0.16);
-  --shadow-sticky-edge: 4px 0 6px -4px rgb(15 23 42 / 0.12);
+  /* Radius & Layered Elevation */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 18px;
+
+  --shadow-card: 0 1px 2px rgb(15 23 42 / 0.04), 0 6px 18px -10px rgb(15 23 42 / 0.08);
+  --shadow-card-hover: 0 2px 6px rgb(15 23 42 / 0.05), 0 14px 30px -12px rgb(15 23 42 / 0.14);
+  --shadow-btn-primary: 0 1px 2px rgb(15 23 42 / 0.18), 0 4px 12px -4px rgb(15 23 42 / 0.28);
+  --shadow-popover: 0 10px 30px -8px rgb(15 23 42 / 0.16), 0 2px 6px rgb(15 23 42 / 0.06);
+  --shadow-modal: 0 24px 60px -12px rgb(15 23 42 / 0.28), 0 4px 14px rgb(15 23 42 / 0.08);
+  --shadow-sticky-edge: 4px 0 10px -6px rgb(15 23 42 / 0.14);
+  --shadow-dock: 0 -8px 28px -10px rgb(15 23 42 / 0.14);
 }
 
 @layer base {
@@ -68,9 +97,18 @@
     color: var(--color-text-primary);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
   }
 
-  /* Focus ring standard (WCAG 2.1 AA + forced-colors) */
+  /* Subtle atmospheric canvas backdrop (pure CSS, zero images, CSP-safe) */
+  body {
+    background-image:
+      radial-gradient(circle at 8% -10%, rgb(29 78 216 / 0.055), transparent 36%),
+      radial-gradient(circle at 92% 0%, rgb(5 150 105 / 0.045), transparent 32%);
+    background-attachment: fixed;
+  }
+
   :where(a:any-link, button, input, select, textarea, [tabindex="0"]):focus-visible {
     outline: 2px solid var(--color-accent-blue);
     outline-offset: 2px;
@@ -94,6 +132,47 @@
 [lang="kn"] {
   font-family: var(--font-kannada);
   line-height: 1.55;
+}
+
+/* Reusable Fintech Card Surfaces (summary & non-action areas) */
+.surface-card {
+  background: var(--color-bg-surface);
+  border: 1px solid var(--color-border-card);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+
+.surface-card-interactive {
+  background: var(--color-bg-surface);
+  border: 1px solid var(--color-border-card);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  transition:
+    border-color 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .surface-card-interactive:hover {
+    border-color: #cbd5e1;
+    box-shadow: var(--shadow-card-hover);
+    transform: translateY(-2px);
+  }
+}
+
+/* Hero Slate-Navy Portfolio Card */
+.hero-ledger-card {
+  background:
+    radial-gradient(circle at 88% 12%, rgb(59 130 246 / 0.26), transparent 45%),
+    radial-gradient(circle at 14% 92%, rgb(16 185 129 / 0.2), transparent 48%),
+    linear-gradient(135deg, #0b1220 0%, #14223e 56%, #0f1d33 100%);
+  border: 1px solid rgb(255 255 255 / 0.08);
+  border-radius: var(--radius-xl);
+  box-shadow:
+    0 18px 36px -18px rgb(11 18 32 / 0.55),
+    inset 0 1px 0 rgb(255 255 255 / 0.12);
+  color: #f8fafc;
 }
 
 /* Visually hidden helper keeping content in accessibility tree */
@@ -122,24 +201,180 @@
   font-weight: 600;
   font-size: 0.875rem;
   transform: translateY(-140%);
+  transition: transform 0.18s ease;
 }
 .skip-link:focus {
   transform: translateY(0);
 }
 
-/* Native modal <dialog> scroll containment (no body overflow mutation!) */
+/* Top Route / Fetch Progress Bar */
+@keyframes top-bar-slide {
+  0% {
+    transform: translateX(-100%);
+  }
+  50% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.top-loading-bar {
+  position: fixed;
+  inset-block-start: 0;
+  inset-inline: 0;
+  height: 2.5px;
+  z-index: 80;
+  overflow: hidden;
+  pointer-events: none;
+  background: rgb(29 78 216 / 0.12);
+}
+
+.top-loading-bar::after {
+  content: "";
+  display: block;
+  width: 45%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, #2563eb, #10b981, transparent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .top-loading-bar::after {
+    animation: top-bar-slide 1.15s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  }
+}
+
+/* Subtle Compositor-Only Entrance Motion */
+@keyframes ledger-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes ledger-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes ledger-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes ledger-row-saved {
+  0% {
+    background-color: #d1fae5;
+  }
+  100% {
+    background-color: #f0fdf4;
+  }
+}
+
+@keyframes ledger-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .animate-fade-in {
+    animation: ledger-fade-in 0.24s ease-out backwards;
+  }
+  .animate-fade-up {
+    animation: ledger-fade-up 0.36s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+  .animate-pop-in {
+    animation: ledger-pop-in 0.3s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+  .animate-toast-in {
+    animation: ledger-toast-in 0.28s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+  .stagger-1 {
+    animation-delay: 40ms;
+  }
+  .stagger-2 {
+    animation-delay: 80ms;
+  }
+  .stagger-3 {
+    animation-delay: 120ms;
+  }
+  .stagger-4 {
+    animation-delay: 160ms;
+  }
+  .stagger-5 {
+    animation-delay: 200ms;
+  }
+  .stagger-6 {
+    animation-delay: 240ms;
+  }
+}
+
+/* Native modal <dialog> scroll containment & @starting-style transitions */
 dialog:modal {
   overscroll-behavior: contain;
   margin: auto;
   padding: 0;
-  border: 1px solid var(--color-border-subtle);
-  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-border-card);
+  border-radius: var(--radius-xl);
   background: var(--color-bg-surface);
   color: var(--color-text-primary);
   box-shadow: var(--shadow-modal);
   max-height: 92dvh;
   max-width: min(calc(100vw - 16px), 680px);
   width: 100%;
+  opacity: 0;
+  transition-property: opacity, transform, display, overlay;
+  transition-duration: 0.22s;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  transition-behavior: allow-discrete;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog:modal {
+    transform: translateY(10px) scale(0.975);
+  }
+}
+
+dialog:modal[open] {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog:modal[open] {
+    transform: translateY(0) scale(1);
+  }
+}
+
+@starting-style {
+  dialog:modal[open] {
+    opacity: 0;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    dialog:modal[open] {
+      transform: translateY(10px) scale(0.975);
+    }
+  }
 }
 
 dialog:modal.ledger-dialog-sm {
@@ -151,15 +386,29 @@ dialog:modal.ledger-dialog-md {
 }
 
 dialog:modal.ledger-dialog-lg {
-  max-width: min(calc(100vw - 16px), 760px);
+  max-width: min(calc(100vw - 16px), 780px);
 }
 
 dialog:modal.ledger-drawer {
   margin: 0 0 0 auto;
   height: 100dvh;
   max-height: 100dvh;
-  max-width: min(100vw, 480px);
-  border-radius: var(--radius-lg) 0 0 var(--radius-lg);
+  max-width: min(100vw, 490px);
+  border-radius: var(--radius-xl) 0 0 var(--radius-xl);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog:modal.ledger-drawer {
+    transform: translateX(28px);
+  }
+  dialog:modal.ledger-drawer[open] {
+    transform: translateX(0);
+  }
+  @starting-style {
+    dialog:modal.ledger-drawer[open] {
+      transform: translateX(28px);
+    }
+  }
 }
 
 @media (max-width: 639px) {
@@ -170,14 +419,38 @@ dialog:modal.ledger-drawer {
 }
 
 dialog::backdrop {
-  background: rgb(15 23 42 / 0.45);
+  background: rgb(11 18 32 / 0);
+  backdrop-filter: blur(0px);
   overflow: hidden;
   overscroll-behavior: contain;
+  transition-property: background-color, backdrop-filter, display, overlay;
+  transition-duration: 0.22s;
+  transition-timing-function: ease-out;
+  transition-behavior: allow-discrete;
+}
+
+dialog[open]::backdrop {
+  background: rgb(11 18 32 / 0.5);
+  backdrop-filter: blur(3px);
+}
+
+@starting-style {
+  dialog[open]::backdrop {
+    background: rgb(11 18 32 / 0);
+    backdrop-filter: blur(0px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  dialog:modal,
+  dialog::backdrop {
+    transition-duration: 0.08s;
+  }
 }
 
 /* Mobile Navigation Drawer using native <dialog> + CSS scroll snap */
 dialog.nav-drawer {
-  --drawer-width: min(280px, 82dvw, calc(100dvw - 24px));
+  --drawer-width: min(286px, 84dvw, calc(100dvw - 24px));
   --drawer-backdrop: 0;
   inset: 0;
   width: auto;
@@ -191,11 +464,14 @@ dialog.nav-drawer {
   border-radius: 0;
   box-shadow: none;
   overflow: visible;
+  opacity: 1;
+  transform: none;
 }
 
 dialog.nav-drawer::backdrop {
-  background: rgb(15 23 42);
-  opacity: calc(var(--drawer-backdrop) * 0.45);
+  background: rgb(11 18 32);
+  opacity: calc(var(--drawer-backdrop) * 0.55);
+  backdrop-filter: blur(2px);
   overflow: hidden;
   overscroll-behavior: contain;
 }
@@ -226,9 +502,9 @@ dialog.nav-drawer::backdrop {
   display: flex;
   flex-direction: column;
   height: 100svh;
-  background: var(--color-bg-surface);
-  color: var(--color-text-primary);
-  border-right: 1px solid var(--color-border-subtle);
+  background: var(--color-sidebar-bg);
+  color: #f8fafc;
+  border-right: 1px solid var(--color-sidebar-border);
   overflow-y: auto;
   scroll-snap-align: start;
   scrollbar-width: none;
@@ -261,14 +537,15 @@ dialog.nav-drawer::backdrop {
   }
 }
 
-/* Semantic horizontally-scrollable table region (NO mobile card stacking!) */
+/* Crisp Semantic Table Container (strict rows for action/selection screens!) */
 .ledger-table-wrapper {
   overflow: auto;
   max-inline-size: 100%;
   container-type: inline-size;
   background: var(--color-bg-surface);
-  border: 1px solid var(--color-border-subtle);
-  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border-card);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
 }
 
 .ledger-table {
@@ -283,14 +560,15 @@ dialog.nav-drawer::backdrop {
   position: sticky;
   inset-block-start: 0;
   z-index: 2;
-  background: var(--color-bg-subtle);
-  color: var(--color-text-secondary);
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.02em;
+  background: #f8fafc;
+  color: #475569;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
   text-align: start;
   border-bottom: 1px solid var(--color-border-subtle);
-  padding: 10px 12px;
+  padding: 12px 14px;
   white-space: nowrap;
 }
 
@@ -321,6 +599,7 @@ dialog.nav-drawer::backdrop {
 
 .ledger-table tbody tr {
   background: var(--color-bg-surface);
+  transition: background-color 0.14s ease;
 }
 
 .ledger-table tbody tr:hover > td,
@@ -332,15 +611,29 @@ dialog.nav-drawer::backdrop {
 .ledger-table tbody tr.row-status-saved > th.sticky-col {
   background: #f0fdf4;
 }
+.ledger-table tbody tr.row-status-saved > th.sticky-col {
+  box-shadow: inset 3px 0 0 #059669, var(--shadow-sticky-edge);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ledger-table tbody tr.row-status-saved > td {
+    animation: ledger-row-saved 0.65s ease-out;
+  }
+}
 
 .ledger-table tbody tr.row-status-failed > td,
 .ledger-table tbody tr.row-status-failed > th.sticky-col {
   background: #fef2f2;
 }
+.ledger-table tbody tr.row-status-failed > th.sticky-col {
+  box-shadow: inset 3px 0 0 #dc2626, var(--shadow-sticky-edge);
+}
 
 .ledger-table tbody tr.row-status-not-paid > td,
 .ledger-table tbody tr.row-status-not-paid > th.sticky-col {
-  background: #fffdf5;
+  background: #fffdf2;
+}
+.ledger-table tbody tr.row-status-not-paid > th.sticky-col {
+  box-shadow: inset 3px 0 0 #d97706, var(--shadow-sticky-edge);
 }
 
 .ledger-table tbody tr.row-superseded > td,
@@ -351,8 +644,8 @@ dialog.nav-drawer::backdrop {
 
 .ledger-table tbody th,
 .ledger-table tbody td {
-  border-bottom: 1px solid var(--color-border-subtle);
-  padding: 8px 12px;
+  border-bottom: 1px solid #eef2f6;
+  padding: 11px 14px;
   vertical-align: middle;
 }
 
@@ -365,8 +658,8 @@ dialog.nav-drawer::backdrop {
 .sort-indicator {
   display: inline-flex;
   align-items: center;
-  opacity: 0.35;
-  transition: opacity 0.15s ease;
+  opacity: 0.4;
+  transition: opacity 0.15s ease, color 0.15s ease;
 }
 
 th[aria-sort="ascending"] .sort-indicator,
@@ -380,27 +673,48 @@ th[aria-sort="descending"] .sort-chevron-up {
   opacity: 0.25;
 }
 
-/* Skeleton shimmer respecting reduced motion */
-@keyframes ledger-pulse {
-  0%,
-  100% {
-    opacity: 1;
+/* Premium Shimmer Sweep Skeleton Loader (compositor transform!) */
+@keyframes ledger-shimmer {
+  0% {
+    transform: translateX(-100%);
   }
-  50% {
-    opacity: 0.5;
+  100% {
+    transform: translateX(100%);
   }
 }
 
 .skeleton-bar {
-  background: var(--color-border-subtle);
-  border-radius: 4px;
-  animation: ledger-pulse 1.5s ease-in-out infinite;
+  position: relative;
+  overflow: hidden;
+  background: #e9edf3;
+  border-radius: 6px;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .skeleton-bar {
-    animation: none;
+.skeleton-bar::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgb(255 255 255 / 0.7) 50%,
+    transparent 100%
+  );
+  transform: translateX(-100%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .skeleton-bar::after {
+    animation: ledger-shimmer 1.35s cubic-bezier(0.4, 0, 0.2, 1) infinite;
   }
+}
+
+/* Brand Mark Subtle Glow on Auth Screen */
+.auth-brand-panel {
+  background:
+    radial-gradient(circle at 80% 18%, rgb(59 130 246 / 0.34), transparent 44%),
+    radial-gradient(circle at 20% 84%, rgb(16 185 129 / 0.26), transparent 48%),
+    linear-gradient(145deg, #090f1d 0%, #111e38 55%, #0c172a 100%);
 }
 
 /* Coarse pointer sizing (prevent iOS zoom on inputs & hit-target comfort) */

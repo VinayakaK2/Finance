@@ -132,14 +132,14 @@ export default function AllLoansPage() {
             activeSortDir={sortDir}
             onSort={handleSort}
             sticky
-            className="min-w-[176px] sm:min-w-[230px]"
+            className="min-w-[176px] sm:min-w-[264px]"
           />
         ),
         cell: (info) => {
           const loan = info.row.original;
           const dupCount = personLoanCount.get(loan.person.id) ?? 1;
           return (
-            <th scope="row" className="sticky-col min-w-[176px] sm:min-w-[230px]">
+            <th scope="row" className="sticky-col min-w-[176px] sm:min-w-[264px]">
               <div className="flex items-center justify-between gap-2">
                 <Link
                   href={`/loans/${loan.id}`}
@@ -312,27 +312,76 @@ export default function AllLoansPage() {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--color-border-subtle)] pb-4">
+      <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
+          <p className="text-xs font-semibold uppercase tracking-[0.08em] text-[#1d4ed8]">
+            Loan Register
+          </p>
           <h1
             id="main-heading"
             tabIndex={-1}
-            className="text-[22px] font-semibold tracking-tight text-[var(--color-text-primary)]"
+            className="mt-1 text-[26px] font-semibold tracking-tight text-[var(--color-text-primary)]"
           >
             All Loans
           </h1>
           <p className="mt-1 text-sm text-[var(--color-text-muted)]">
-            Flat register of active and completed loans. Use <strong>+</strong> beside any borrower to add a repeat loan.
+            Active and completed loans in crisp table rows. Tap <strong>+</strong> beside any borrower to add a repeat loan.
           </p>
         </div>
-        <Button variant="primary" onClick={() => openNewLoanModal(null)}>
+        <Button variant="primary" size="md" onClick={() => openNewLoanModal(null)}>
           <Plus className="h-4 w-4" aria-hidden="true" />
           New Loan
         </Button>
       </div>
 
-      {/* Filters */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      {/* Read-only Page Totals Cards */}
+      {items.length > 0 ? (
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <div className="surface-card px-4 py-3.5">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--color-text-muted)]">
+              Loans Shown
+            </p>
+            <p className="num mt-1 text-xl font-semibold text-[var(--color-text-primary)]">
+              {items.length}{" "}
+              <span className="text-sm font-normal text-[var(--color-text-muted)]">
+                / {loansQuery.data?.total ?? items.length}
+              </span>
+            </p>
+          </div>
+          <div className="surface-card px-4 py-3.5">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--color-text-muted)]">
+              Target (Page)
+            </p>
+            <p className="num mt-1 text-xl font-semibold text-[var(--color-text-primary)]">
+              {formatInr(pageTotals.target)}
+            </p>
+          </div>
+          <div className="surface-card px-4 py-3.5">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#047857]">
+              Recorded Cash (Page)
+            </p>
+            <p className="num mt-1 text-xl font-semibold text-[#047857]">
+              {formatInr(pageTotals.recorded)}
+            </p>
+          </div>
+          <div className="surface-card px-4 py-3.5">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#1d4ed8]">
+              Remaining (Page)
+            </p>
+            <p className="num mt-1 text-xl font-semibold text-[var(--color-text-primary)]">
+              {formatInr(pageTotals.remaining)}
+            </p>
+            {pageTotals.adjustment > 0n ? (
+              <p className="num text-[11px] text-[#3730a3]">
+                Adj: {formatInr(pageTotals.adjustment)}
+              </p>
+            ) : null}
+          </div>
+        </div>
+      ) : null}
+
+      {/* Filters Toolbar */}
+      <div className="surface-card flex flex-wrap items-center justify-between gap-3 px-4 py-3">
         <search className="w-full sm:max-w-sm">
           <form onSubmit={(e) => e.preventDefault()} className="relative">
             <Search
@@ -346,13 +395,13 @@ export default function AllLoansPage() {
               onChange={(e) => setSearchInput(e.target.value)}
               placeholder="Search Kannada name, extra name, or loan code…"
               aria-label="Search loans"
-              className="touch-input h-9 w-full rounded-[var(--radius-md)] border border-[var(--color-border-control)] bg-[var(--color-bg-surface)] pl-9 pr-3 text-sm text-[var(--color-text-primary)]"
+              className="touch-input h-10 w-full rounded-[var(--radius-md)] border border-[#cbd5e1] bg-[#fbfcfe] pl-9 pr-3 text-sm text-[var(--color-text-primary)] transition-all hover:border-[#94a3b8] focus:border-[var(--color-accent-blue)] focus:bg-white focus:outline-none focus:ring-4 focus:ring-blue-500/12"
             />
           </form>
         </search>
 
         <div
-          className="inline-flex rounded-[var(--radius-md)] border border-[var(--color-border-control)] bg-[var(--color-bg-surface)] p-0.5 text-xs font-semibold"
+          className="inline-flex rounded-xl border border-[#e2e8f0] bg-[#f1f5f9] p-1 text-xs font-semibold"
           role="group"
           aria-label="Filter loan status"
         >
@@ -365,10 +414,10 @@ export default function AllLoansPage() {
                 setStatusFilter(status);
                 setPage(1);
               }}
-              className={`rounded px-3 py-1.5 cursor-pointer ${
+              className={`rounded-lg px-3.5 py-1.5 transition-all cursor-pointer ${
                 statusFilter === status
-                  ? "bg-[var(--color-action-primary)] text-white"
-                  : "text-[var(--color-text-secondary)] hover:bg-[var(--color-bg-subtle)]"
+                  ? "bg-white text-[var(--color-text-primary)] shadow-[0_1px_3px_rgb(15_23_42/0.12)]"
+                  : "text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)]"
               }`}
             >
               {status === "ACTIVE"
@@ -380,28 +429,6 @@ export default function AllLoansPage() {
           ))}
         </div>
       </div>
-
-      {/* Plain-text current-page summary */}
-      {items.length > 0 ? (
-        <p className="num text-xs sm:text-sm text-[var(--color-text-secondary)]">
-          Showing {items.length} of {loansQuery.data?.total ?? items.length} loans
-          <span className="mx-2 text-[var(--color-text-disabled)]">·</span>
-          Target: <strong>{formatInr(pageTotals.target)}</strong>
-          <span className="mx-2 text-[var(--color-text-disabled)]">·</span>
-          Recorded: <strong className="text-[var(--color-ok-text)]">{formatInr(pageTotals.recorded)}</strong>
-          {pageTotals.adjustment > 0n ? (
-            <>
-              <span className="mx-2 text-[var(--color-text-disabled)]">·</span>
-              Completion Adj.:{" "}
-              <strong className="text-[var(--color-done-text)]">
-                {formatInr(pageTotals.adjustment)}
-              </strong>
-            </>
-          ) : null}
-          <span className="mx-2 text-[var(--color-text-disabled)]">·</span>
-          Remaining: <strong>{formatInr(pageTotals.remaining)}</strong>
-        </p>
-      ) : null}
 
       {loansQuery.isError ? (
         <ErrorBanner

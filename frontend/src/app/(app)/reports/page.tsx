@@ -144,12 +144,15 @@ export default function ReportsPage() {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--color-border-subtle)] pb-4">
+      <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
+          <p className="text-xs font-semibold uppercase tracking-[0.08em] text-[#059669]">
+            Analytics &amp; Exports
+          </p>
           <h1
             id="main-heading"
             tabIndex={-1}
-            className="text-[22px] font-semibold tracking-tight text-[var(--color-text-primary)]"
+            className="mt-1 text-[26px] font-semibold tracking-tight text-[var(--color-text-primary)]"
           >
             Reports
           </h1>
@@ -170,11 +173,11 @@ export default function ReportsPage() {
 
       {exportError ? <ErrorBanner message={exportError} /> : null}
 
-      {/* 7 Report Tabs (Horizontal scroll on mobile) */}
+      {/* 7 Report Tabs (Sleek pill switcher fitting all 7 tabs cleanly) */}
       <div
         role="tablist"
         aria-label="Report types"
-        className="flex gap-1 overflow-x-auto border-b border-[var(--color-border-subtle)] pb-px"
+        className="flex flex-wrap gap-1 rounded-2xl border border-[var(--color-border-card)] bg-[#eef2f7] p-1.5"
       >
         {REPORT_TABS.map((tab) => {
           const active = activeTab === tab.id;
@@ -196,10 +199,10 @@ export default function ReportsPage() {
                   setDateTo(todayIst);
                 }
               }}
-              className={`shrink-0 border-b-2 px-3 py-2 text-xs sm:text-sm font-medium whitespace-nowrap cursor-pointer transition-colors ${
+              className={`shrink-0 rounded-xl px-3 py-2 text-[13px] font-medium whitespace-nowrap cursor-pointer transition-all ${
                 active
-                  ? "border-[var(--color-action-primary)] text-[var(--color-action-primary)] font-semibold"
-                  : "border-transparent text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]"
+                  ? "bg-white text-[var(--color-text-primary)] font-semibold shadow-[0_2px_6px_rgb(15_23_42/0.1)]"
+                  : "text-[var(--color-text-secondary)] hover:bg-white/60 hover:text-[var(--color-text-primary)]"
               }`}
             >
               {tab.label}
@@ -209,7 +212,7 @@ export default function ReportsPage() {
       </div>
 
       {/* Filters */}
-      <div className="flex flex-wrap items-end gap-3">
+      <div className="surface-card flex flex-wrap items-end gap-3 px-4 py-3.5">
         <div className="flex flex-wrap items-center gap-1.5 pb-0.5">
           <Button variant="secondary" size="sm" onClick={() => applyPreset("7d")}>
             Last 7d

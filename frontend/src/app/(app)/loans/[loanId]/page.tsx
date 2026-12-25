@@ -118,19 +118,19 @@ export default function LoanDetailPage() {
       ) : (
         <>
           {/* Header */}
-          <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[var(--color-border-subtle)] pb-4">
+          <div className="flex flex-wrap items-end justify-between gap-4">
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2.5">
                 <h1
                   id="main-heading"
                   tabIndex={-1}
                   lang="kn"
-                  className="kn-text text-[22px] font-semibold leading-snug text-[var(--color-text-primary)]"
+                  className="kn-text text-[26px] font-semibold leading-snug tracking-tight text-[var(--color-text-primary)]"
                 >
                   {loan.person.name_kn}
                 </h1>
                 {loan.person.extra_name ? (
-                  <span lang="kn" className="kn-text text-sm text-[var(--color-text-secondary)]">
+                  <span lang="kn" className="kn-text text-sm font-medium text-[var(--color-text-secondary)]">
                     ({loan.person.extra_name})
                   </span>
                 ) : null}
@@ -141,7 +141,7 @@ export default function LoanDetailPage() {
                 {loan.created_by_name}
               </p>
             </div>
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2.5">
               <Button
                 variant="secondary"
                 onClick={() =>
@@ -163,14 +163,68 @@ export default function LoanDetailPage() {
             </div>
           </div>
 
-          {/* Authoritative Breakdown */}
+          {/* 4-up Summary KPI Cards */}
+          <div className="grid grid-cols-2 gap-3.5 lg:grid-cols-4">
+            <div className="surface-card-interactive p-4">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--color-text-muted)]">
+                Repayment Target
+              </p>
+              <p className="num mt-1.5 text-2xl font-semibold text-[var(--color-text-primary)]">
+                <InrAmount value={loan.loan_amount} />
+              </p>
+              <p className="num mt-0.5 text-[11px] text-[var(--color-text-muted)]">
+                Disbursed: {formatInr(loan.disbursed_amount)}
+              </p>
+            </div>
+            <div className="surface-card-interactive p-4">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#047857]">
+                Recorded Cash
+              </p>
+              <p className="num mt-1.5 text-2xl font-semibold text-[#047857]">
+                <InrAmount value={loan.recorded_collected} />
+              </p>
+              <p className="mt-0.5 text-[11px] text-[var(--color-text-muted)]">
+                Actual entries collected
+              </p>
+            </div>
+            <div className="surface-card-interactive p-4">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#3730a3]">
+                Completion Adj.
+              </p>
+              <p className="num mt-1.5 text-2xl font-semibold text-[#3730a3]">
+                <InrAmount
+                  value={
+                    (parseMoneyToPaise(loan.completion_adjustment) ?? 0n) > 0n
+                      ? loan.completion_adjustment
+                      : "0.00"
+                  }
+                />
+              </p>
+              <p className="mt-0.5 text-[11px] text-[var(--color-text-muted)]">
+                Non-cash reconciliation
+              </p>
+            </div>
+            <div className="surface-card-interactive p-4">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#1d4ed8]">
+                Remaining
+              </p>
+              <p className="num mt-1.5 text-2xl font-semibold text-[var(--color-text-primary)]">
+                <InrAmount value={loan.remaining} />
+              </p>
+              <p className="num mt-0.5 text-[11px] text-[var(--color-text-muted)]">
+                Collection: {formatPct(loan.collection_pct)}
+              </p>
+            </div>
+          </div>
+
+          {/* Authoritative Breakdown Card */}
           <section
             aria-labelledby="breakdown-heading"
-            className="rounded-[var(--radius-md)] border border-[var(--color-border-subtle)] bg-[var(--color-bg-surface)] p-5"
+            className="surface-card p-5 sm:p-6"
           >
             <h2
               id="breakdown-heading"
-              className="mb-3 text-base font-semibold text-[var(--color-text-primary)]"
+              className="mb-3 text-base font-semibold tracking-tight text-[var(--color-text-primary)]"
             >
               Financial Breakdown (Authoritative)
             </h2>
@@ -223,7 +277,7 @@ export default function LoanDetailPage() {
                 last
               />
             </dl>
-            <p className="num mt-4 border-t border-[var(--color-border-subtle)] pt-3 text-sm font-medium text-[var(--color-text-primary)]">
+            <p className="num mt-4 rounded-xl border border-[#e2e8f0] bg-[#f8fafc] px-4 py-2.5 text-sm font-medium text-[var(--color-text-primary)]">
               Collected: {formatInr(loan.recorded_collected)}
               {(parseMoneyToPaise(loan.completion_adjustment) ?? 0n) > 0n ? (
                 <>
@@ -237,7 +291,7 @@ export default function LoanDetailPage() {
               Collection: {formatPct(loan.collection_pct)}
             </p>
             {loan.notes ? (
-              <p className="mt-2 text-xs text-[var(--color-text-muted)]">
+              <p className="mt-2.5 text-xs text-[var(--color-text-muted)]">
                 Note: {loan.notes}
               </p>
             ) : null}
@@ -247,7 +301,7 @@ export default function LoanDetailPage() {
           {loan.sibling_loans.length > 0 ? (
             <section
               aria-labelledby="siblings-heading"
-              className="rounded-[var(--radius-md)] border border-[var(--color-border-subtle)] bg-[var(--color-bg-surface)] p-4"
+              className="surface-card p-5"
             >
               <div className="mb-2 flex items-center justify-between gap-2">
                 <h2 id="siblings-heading" className="text-sm font-semibold text-[var(--color-text-primary)]">

@@ -137,12 +137,15 @@ export default function LedgerPage() {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--color-border-subtle)] pb-4">
+      <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
+          <p className="text-xs font-semibold uppercase tracking-[0.08em] text-[#4f46e5]">
+            Audit Trail
+          </p>
           <h1
             id="main-heading"
             tabIndex={-1}
-            className="text-[22px] font-semibold tracking-tight text-[var(--color-text-primary)]"
+            className="mt-1 text-[26px] font-semibold tracking-tight text-[var(--color-text-primary)]"
           >
             Ledger
           </h1>
@@ -152,19 +155,58 @@ export default function LedgerPage() {
         </div>
         <Link
           href="/reports"
-          className="inline-flex h-9 items-center gap-1.5 rounded-[var(--radius-md)] border border-[var(--color-border-control)] bg-[var(--color-bg-surface)] px-3.5 text-sm font-semibold text-[var(--color-text-primary)] hover:bg-[var(--color-bg-subtle)]"
+          className="inline-flex h-9 items-center gap-2 rounded-[var(--radius-md)] border border-[#cbd5e1] bg-white px-3.5 text-sm font-semibold text-[var(--color-text-primary)] shadow-[0_1px_2px_rgb(15_23_42/0.04)] transition-all hover:border-[#94a3b8] hover:bg-[#f8fafc]"
         >
-          <Download className="h-4 w-4" aria-hidden="true" />
+          <Download className="h-4 w-4 text-[#1d4ed8]" aria-hidden="true" />
           Export CSV via Reports
         </Link>
       </div>
 
-      {/* Filters */}
-      <div className="flex flex-wrap items-end gap-3">
+      {/* Distinct Read-Only Summary Cards */}
+      {data ? (
+        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3">
+          <div className="surface-card-interactive px-5 py-4">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#047857]">
+              Recorded Cash Paid
+            </p>
+            <p className="num mt-1 text-2xl font-semibold text-[#047857]">
+              {formatInr(data.summary.recorded_cash_total)}
+            </p>
+            <p className="num mt-0.5 text-xs text-[var(--color-text-muted)]">
+              {data.summary.paid_count} paid entries
+            </p>
+          </div>
+          <div className="surface-card-interactive px-5 py-4">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#92400e]">
+              Not Paid Entries
+            </p>
+            <p className="num mt-1 text-2xl font-semibold text-[#92400e]">
+              {data.summary.not_paid_count}
+            </p>
+            <p className="mt-0.5 text-xs text-[var(--color-text-muted)]">
+              Preserved as ₹0 records
+            </p>
+          </div>
+          <div className="surface-card-interactive px-5 py-4">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#3730a3]">
+              Completion Adj. (Non-Cash)
+            </p>
+            <p className="num mt-1 text-2xl font-semibold text-[#3730a3]">
+              {formatInr(data.summary.completion_adjustment_total)}
+            </p>
+            <p className="num mt-0.5 text-xs text-[var(--color-text-muted)]">
+              {data.summary.adjustment_count} reconciliation record(s)
+            </p>
+          </div>
+        </div>
+      ) : null}
+
+      {/* Filters Toolbar */}
+      <div className="surface-card flex flex-wrap items-end gap-3 px-4 py-3.5">
         <search className="w-full sm:max-w-xs">
           <label
             htmlFor="ledger-search"
-            className="mb-1 block text-xs font-medium text-[var(--color-text-secondary)]"
+            className="mb-1 block text-xs font-semibold text-[var(--color-text-secondary)]"
           >
             Search
           </label>
@@ -180,7 +222,7 @@ export default function LedgerPage() {
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
               placeholder="Kannada name, extra name, code…"
-              className="touch-input h-9 w-full rounded-[var(--radius-md)] border border-[var(--color-border-control)] bg-[var(--color-bg-surface)] pl-9 pr-3 text-sm"
+              className="touch-input h-9 w-full rounded-[var(--radius-md)] border border-[#cbd5e1] bg-[#fbfcfe] pl-9 pr-3 text-sm transition-all focus:border-[var(--color-accent-blue)] focus:bg-white focus:outline-none focus:ring-4 focus:ring-blue-500/12"
             />
           </div>
         </search>
@@ -188,7 +230,7 @@ export default function LedgerPage() {
         <div>
           <label
             htmlFor="ledger-from"
-            className="mb-1 block text-xs font-medium text-[var(--color-text-secondary)]"
+            className="mb-1 block text-xs font-semibold text-[var(--color-text-secondary)]"
           >
             From
           </label>
@@ -200,14 +242,14 @@ export default function LedgerPage() {
               setDateFrom(e.target.value);
               setPage(1);
             }}
-            className="num h-9 rounded-[var(--radius-md)] border border-[var(--color-border-control)] bg-[var(--color-bg-surface)] px-2.5 text-sm"
+            className="num h-9 rounded-[var(--radius-md)] border border-[#cbd5e1] bg-[#fbfcfe] px-2.5 text-sm transition-all focus:border-[var(--color-accent-blue)] focus:bg-white focus:outline-none focus:ring-4 focus:ring-blue-500/12"
           />
         </div>
 
         <div>
           <label
             htmlFor="ledger-to"
-            className="mb-1 block text-xs font-medium text-[var(--color-text-secondary)]"
+            className="mb-1 block text-xs font-semibold text-[var(--color-text-secondary)]"
           >
             To
           </label>
@@ -219,14 +261,14 @@ export default function LedgerPage() {
               setDateTo(e.target.value);
               setPage(1);
             }}
-            className="num h-9 rounded-[var(--radius-md)] border border-[var(--color-border-control)] bg-[var(--color-bg-surface)] px-2.5 text-sm"
+            className="num h-9 rounded-[var(--radius-md)] border border-[#cbd5e1] bg-[#fbfcfe] px-2.5 text-sm transition-all focus:border-[var(--color-accent-blue)] focus:bg-white focus:outline-none focus:ring-4 focus:ring-blue-500/12"
           />
         </div>
 
         <div>
           <label
             htmlFor="ledger-type"
-            className="mb-1 block text-xs font-medium text-[var(--color-text-secondary)]"
+            className="mb-1 block text-xs font-semibold text-[var(--color-text-secondary)]"
           >
             Type
           </label>
@@ -237,7 +279,7 @@ export default function LedgerPage() {
               setEventType(e.target.value as LedgerEventType);
               setPage(1);
             }}
-            className="h-9 rounded-[var(--radius-md)] border border-[var(--color-border-control)] bg-[var(--color-bg-surface)] px-2.5 text-sm"
+            className="h-9 rounded-[var(--radius-md)] border border-[#cbd5e1] bg-[#fbfcfe] px-2.5 text-sm transition-all focus:border-[var(--color-accent-blue)] focus:bg-white focus:outline-none focus:ring-4 focus:ring-blue-500/12"
           >
             {EVENT_TYPES.map((t) => (
               <option key={t.value} value={t.value}>
@@ -247,7 +289,7 @@ export default function LedgerPage() {
           </select>
         </div>
 
-        <label className="inline-flex h-9 cursor-pointer items-center gap-2 text-xs font-medium text-[var(--color-text-secondary)]">
+        <label className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-[var(--radius-md)] border border-[#e2e8f0] bg-[#f8fafc] px-3 text-xs font-semibold text-[var(--color-text-secondary)] hover:bg-[#f1f5f9]">
           <input
             type="checkbox"
             checked={includeSuperseded}
@@ -260,25 +302,6 @@ export default function LedgerPage() {
           Include superseded history
         </label>
       </div>
-
-      {/* Distinct totals strip */}
-      {data ? (
-        <p className="num text-xs sm:text-sm text-[var(--color-text-secondary)]">
-          Recorded Cash Paid:{" "}
-          <strong className="text-[var(--color-ok-text)]">
-            {formatInr(data.summary.recorded_cash_total)}
-          </strong>{" "}
-          ({data.summary.paid_count} paid)
-          <span className="mx-2 text-[var(--color-text-disabled)]">·</span>
-          Not Paid: <strong>{data.summary.not_paid_count}</strong>
-          <span className="mx-2 text-[var(--color-text-disabled)]">·</span>
-          Completion Adj. (non-cash):{" "}
-          <strong className="text-[var(--color-done-text)]">
-            {formatInr(data.summary.completion_adjustment_total)}
-          </strong>{" "}
-          ({data.summary.adjustment_count})
-        </p>
-      ) : null}
 
       {ledgerQuery.isError ? (
         <ErrorBanner

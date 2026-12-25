@@ -1,13 +1,22 @@
 "use client";
 
-import { Eye, EyeOff } from "lucide-react";
+import {
+  CheckCircle2,
+  Eye,
+  EyeOff,
+  Languages,
+  Lock,
+  ShieldCheck,
+  Sparkles,
+  User,
+} from "lucide-react";
 import { useRouter } from "next/navigation";
 import * as React from "react";
 import { apiRequest, getUserFriendlyErrorMessage } from "@/lib/api-client";
 import type { AuthSessionResponse } from "@/lib/api-types";
 import { useAppContext } from "@/components/providers/AppProviders";
 import { Button } from "@/components/ui/Button";
-import { ErrorBanner } from "@/components/ui/FeedbackStates";
+import { BrandLoader, ErrorBanner } from "@/components/ui/FeedbackStates";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -59,129 +68,230 @@ export default function LoginPage() {
   };
 
   if (isLoadingAuth) {
-    return (
-      <main className="flex min-h-dvh items-center justify-center bg-[var(--color-bg-canvas)] p-4">
-        <div className="w-full max-w-sm rounded-[var(--radius-lg)] border border-[var(--color-border-subtle)] bg-[var(--color-bg-surface)] p-8">
-          <div className="skeleton-bar mx-auto h-6 w-36" />
-          <div className="skeleton-bar mx-auto mt-2 h-4 w-48" />
-          <div className="skeleton-bar mt-6 h-10 w-full" />
-          <div className="skeleton-bar mt-4 h-10 w-full" />
-          <div className="skeleton-bar mt-6 h-10 w-full" />
-        </div>
-      </main>
-    );
+    return <BrandLoader label="Preparing sign-in…" />;
   }
 
   return (
-    <main className="flex min-h-dvh items-center justify-center bg-[var(--color-bg-canvas)] px-4 py-8">
-      <section className="w-full max-w-sm rounded-[var(--radius-lg)] border border-[var(--color-border-subtle)] bg-[var(--color-bg-surface)] p-6 sm:p-8">
-        <div className="mb-6 text-center">
-          <h1 className="text-[22px] font-semibold tracking-tight text-[var(--color-text-primary)]">
-            Finance Ledger
-          </h1>
-          <p className="mt-1 text-sm text-[var(--color-text-muted)]">
-            Sign in to manage daily records
-          </p>
+    <main className="grid min-h-dvh grid-cols-1 overflow-x-clip bg-[var(--color-bg-canvas)] lg:grid-cols-[1.08fr_1fr]">
+      {/* Left Brand Editorial Panel (Desktop) */}
+      <section className="auth-brand-panel relative hidden flex-col justify-between overflow-hidden p-12 text-white lg:flex">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-blue-500/20 blur-3xl"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -bottom-24 -left-16 h-72 w-72 rounded-full bg-emerald-500/20 blur-3xl"
+        />
+
+        <div className="relative z-10 flex items-center gap-3.5 animate-fade-up">
+          <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-500 to-emerald-500 text-white shadow-[0_10px_28px_-8px_rgb(37_99_235/0.75)]">
+            <span className="text-xl font-bold leading-none">₹</span>
+          </div>
+          <div>
+            <p className="text-lg font-semibold tracking-tight text-white">
+              Finance Ledger
+            </p>
+            <p className="text-xs font-medium text-slate-300">
+              Daily Collection & Loan Management
+            </p>
+          </div>
         </div>
 
-        <form onSubmit={handleSubmit} noValidate className="space-y-4">
-          {error ? <ErrorBanner message={error} /> : null}
+        <div className="relative z-10 max-w-lg space-y-6 animate-fade-up stagger-1">
+          <h2 className="text-4xl font-semibold leading-[1.15] tracking-tight text-white">
+            Every rupee tracked with complete clarity.
+          </h2>
+          <p className="text-base leading-relaxed text-slate-300">
+            Replace nightly paper entries with fast row-based collections, exact
+            decimal balances, offline Kannada name typing, and transparent loan
+            reconciliation.
+          </p>
 
-          <div>
-            <label
-              htmlFor="login-username"
-              className="mb-1 block text-sm font-medium text-[var(--color-text-primary)]"
-            >
-              Email / Username
-              <span className="ml-0.5 text-[var(--color-err-text)]" aria-hidden="true">
-                *
+          <ul className="space-y-3 pt-2 text-sm text-slate-200">
+            <li className="flex items-center gap-3">
+              <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-white/10 text-emerald-400">
+                <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
               </span>
-            </label>
-            <input
-              ref={usernameRef}
-              id="login-username"
-              name="username"
-              type="text"
-              autoComplete="username"
-              autoCorrect="off"
-              autoCapitalize="none"
-              spellCheck={false}
-              required
-              autoFocus
-              aria-invalid={error && !username.trim() ? "true" : "false"}
-              value={username}
-              onChange={(e) => {
-                setUsername(e.target.value);
-                if (error) setError(null);
-              }}
-              placeholder="owner@example.com"
-              className="touch-input h-10 w-full rounded-[var(--radius-md)] border border-[var(--color-border-control)] bg-[var(--color-bg-surface)] px-3 text-sm text-[var(--color-text-primary)] placeholder:text-[var(--color-text-disabled)]"
-            />
-          </div>
+              <span>
+                Independent daily saves — one failure never wipes your other entries
+              </span>
+            </li>
+            <li className="flex items-center gap-3">
+              <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-white/10 text-blue-400">
+                <Languages className="h-4 w-4" aria-hidden="true" />
+              </span>
+              <span>
+                Type English letters for instant Kannada names ({" "}
+                <span className="kn-text font-medium text-white" lang="kn">
+                  ರಮೇಶ್ ಅಂಗಡಿ
+                </span>{" "}
+                )
+              </span>
+            </li>
+            <li className="flex items-center gap-3">
+              <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-white/10 text-indigo-300">
+                <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+              </span>
+              <span>
+                Tamper-proof audit trail & zero fake completion entries
+              </span>
+            </li>
+          </ul>
+        </div>
 
-          <div>
-            <label
-              htmlFor="login-password"
-              className="mb-1 block text-sm font-medium text-[var(--color-text-primary)]"
-            >
-              Password
-              <span className="ml-0.5 text-[var(--color-err-text)]" aria-hidden="true">
-                *
-              </span>
-            </label>
-            <div className="flex items-stretch overflow-hidden rounded-[var(--radius-md)] border border-[var(--color-border-control)] bg-[var(--color-bg-surface)] focus-within:border-[var(--color-accent-blue)] focus-within:ring-2 focus-within:ring-[var(--color-accent-blue)]/20">
-              <input
-                ref={passwordRef}
-                id="login-password"
-                name="password"
-                type={showPassword ? "text" : "password"}
-                autoComplete="current-password"
-                required
-                aria-invalid={error && !password ? "true" : "false"}
-                value={password}
-                onChange={(e) => {
-                  setPassword(e.target.value);
-                  if (error) setError(null);
-                }}
-                className="touch-input h-10 min-w-0 flex-1 bg-transparent px-3 text-sm text-[var(--color-text-primary)] focus:outline-none"
-              />
-              <button
-                type="button"
-                aria-pressed={showPassword}
-                aria-label={showPassword ? "Hide password" : "Show password"}
-                onClick={() => setShowPassword((prev) => !prev)}
-                className="flex items-center gap-1 border-l border-[var(--color-border-subtle)] px-3 text-xs font-medium text-[var(--color-text-secondary)] hover:bg-[var(--color-bg-subtle)] cursor-pointer"
-              >
-                {showPassword ? (
-                  <>
-                    <EyeOff className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Hide</span>
-                  </>
-                ) : (
-                  <>
-                    <Eye className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Show</span>
-                  </>
-                )}
-              </button>
+        <div className="relative z-10 flex items-center gap-6 border-t border-white/10 pt-5 text-xs text-slate-400 animate-fade-up stagger-2">
+          <span className="inline-flex items-center gap-1.5">
+            <Sparkles className="h-3.5 w-3.5 text-emerald-400" aria-hidden="true" />
+            IST Business Clock (UTC+5:30)
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <Lock className="h-3.5 w-3.5 text-blue-400" aria-hidden="true" />
+            Encrypted Session Auth
+          </span>
+        </div>
+      </section>
+
+      {/* Right Elevated Form Panel */}
+      <section className="flex min-w-0 flex-col items-center justify-center px-4 py-10 sm:px-10">
+        <div className="w-full max-w-[400px] animate-pop-in">
+          {/* Mobile Brand Header */}
+          <div className="mb-7 flex items-center justify-center gap-3 lg:hidden">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#2563eb] to-[#059669] text-white shadow-md">
+              <span className="text-lg font-bold leading-none">₹</span>
+            </div>
+            <div>
+              <p className="text-base font-semibold tracking-tight text-[var(--color-text-primary)]">
+                Finance Ledger
+              </p>
+              <p className="text-xs text-[var(--color-text-muted)]">
+                Daily Collection & Loan Management
+              </p>
             </div>
           </div>
 
-          <Button
-            type="submit"
-            variant="primary"
-            size="lg"
-            className="w-full"
-            loading={submitting}
-            loadingText="Signing in…"
-          >
-            Sign In
-          </Button>
-        </form>
+          <div className="surface-card rounded-2xl p-7 sm:p-8">
+            <div className="mb-6">
+              <h1 className="text-2xl font-semibold tracking-tight text-[var(--color-text-primary)]">
+                Welcome back
+              </h1>
+              <p className="mt-1.5 text-sm text-[var(--color-text-muted)]">
+                Sign in to manage daily records and active loans.
+              </p>
+            </div>
 
-        <p className="mt-6 text-center text-xs text-[var(--color-text-muted)]">
-          Business date timezone: IST (UTC+5:30)
-        </p>
+            <form onSubmit={handleSubmit} noValidate className="space-y-4">
+              {error ? <ErrorBanner message={error} /> : null}
+
+              <div>
+                <label
+                  htmlFor="login-username"
+                  className="mb-1.5 block text-sm font-medium text-[var(--color-text-primary)]"
+                >
+                  Email / Username
+                  <span className="ml-0.5 text-[var(--color-err-text)]" aria-hidden="true">
+                    *
+                  </span>
+                </label>
+                <div className="relative">
+                  <User
+                    className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--color-text-disabled)]"
+                    aria-hidden="true"
+                  />
+                  <input
+                    ref={usernameRef}
+                    id="login-username"
+                    name="username"
+                    type="text"
+                    autoComplete="username"
+                    autoCorrect="off"
+                    autoCapitalize="none"
+                    spellCheck={false}
+                    required
+                    autoFocus
+                    aria-invalid={error && !username.trim() ? "true" : "false"}
+                    value={username}
+                    onChange={(e) => {
+                      setUsername(e.target.value);
+                      if (error) setError(null);
+                    }}
+                    placeholder="owner"
+                    className="touch-input h-11 w-full rounded-[var(--radius-md)] border border-[#cbd5e1] bg-[#fbfcfe] pl-10 pr-3 text-sm text-[var(--color-text-primary)] placeholder:text-[var(--color-text-disabled)] transition-all hover:border-[#94a3b8] focus:border-[var(--color-accent-blue)] focus:bg-white focus:outline-none focus:ring-4 focus:ring-blue-500/12"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="login-password"
+                  className="mb-1.5 block text-sm font-medium text-[var(--color-text-primary)]"
+                >
+                  Password
+                  <span className="ml-0.5 text-[var(--color-err-text)]" aria-hidden="true">
+                    *
+                  </span>
+                </label>
+                <div className="relative flex items-stretch overflow-hidden rounded-[var(--radius-md)] border border-[#cbd5e1] bg-[#fbfcfe] transition-all hover:border-[#94a3b8] focus-within:border-[var(--color-accent-blue)] focus-within:bg-white focus-within:ring-4 focus-within:ring-blue-500/12">
+                  <Lock
+                    className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--color-text-disabled)]"
+                    aria-hidden="true"
+                  />
+                  <input
+                    ref={passwordRef}
+                    id="login-password"
+                    name="password"
+                    type={showPassword ? "text" : "password"}
+                    autoComplete="current-password"
+                    required
+                    aria-invalid={error && !password ? "true" : "false"}
+                    value={password}
+                    onChange={(e) => {
+                      setPassword(e.target.value);
+                      if (error) setError(null);
+                    }}
+                    placeholder="Enter your password"
+                    className="touch-input h-11 w-0 min-w-0 flex-1 bg-transparent pl-10 pr-2 text-sm text-[var(--color-text-primary)] focus:outline-none"
+                  />
+                  <button
+                    type="button"
+                    aria-pressed={showPassword}
+                    aria-label={showPassword ? "Hide password" : "Show password"}
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    className="flex shrink-0 items-center gap-1.5 border-l border-[var(--color-border-subtle)] px-3 text-xs font-medium text-[var(--color-text-secondary)] transition-colors hover:bg-[var(--color-bg-subtle)] hover:text-[var(--color-text-primary)] cursor-pointer"
+                  >
+                    {showPassword ? (
+                      <>
+                        <EyeOff className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>Hide</span>
+                      </>
+                    ) : (
+                      <>
+                        <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>Show</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+              </div>
+
+              <Button
+                type="submit"
+                variant="primary"
+                size="lg"
+                className="mt-2 w-full"
+                loading={submitting}
+                loadingText="Signing in…"
+              >
+                Sign In
+              </Button>
+            </form>
+
+            <div className="mt-6 flex items-center justify-center gap-1.5 border-t border-[var(--color-border-subtle)] pt-4 text-xs text-[var(--color-text-muted)]">
+              <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
+              <span>Private business workspace · IST (UTC+5:30)</span>
+            </div>
+          </div>
+        </div>
       </section>
     </main>
   );

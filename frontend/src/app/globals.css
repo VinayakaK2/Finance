@@ -1,0 +1,415 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light;
+
+  /* Neutrals & Surfaces */
+  --color-bg-canvas: #f8fafc;
+  --color-bg-surface: #ffffff;
+  --color-bg-subtle: #f1f5f9;
+  --color-bg-hover: #f1f5f9;
+  --color-bg-sticky: #ffffff;
+
+  --color-border-subtle: #e2e8f0;
+  --color-border-control: #64748b;
+  --color-border-strong: #334155;
+
+  --color-text-primary: #0f172a;
+  --color-text-secondary: #334155;
+  --color-text-muted: #475569;
+  --color-text-disabled: #64748b;
+
+  /* Brand & Action Accents */
+  --color-action-primary: #1e3a5f;
+  --color-action-primary-hover: #152a45;
+  --color-accent-blue: #1d4ed8;
+  --color-nav-active-bg: #eff6ff;
+
+  /* Semantic Status Colors */
+  --color-ok-text: #047857;
+  --color-ok-bg: #ecfdf5;
+  --color-ok-border: #6ee7b7;
+
+  --color-warn-text: #92400e;
+  --color-warn-bg: #fffbeb;
+  --color-warn-border: #f59e0b;
+
+  --color-err-text: #b91c1c;
+  --color-err-bg: #fef2f2;
+  --color-err-border: #ef4444;
+
+  --color-done-text: #3730a3;
+  --color-done-bg: #eef2ff;
+  --color-done-border: #a5b4fc;
+
+  --color-neutral-text: #334155;
+  --color-neutral-bg: #f1f5f9;
+  --color-neutral-border: #94a3b8;
+
+  /* Typography */
+  --font-sans: var(--font-inter), "Noto Sans Kannada", "Inter", system-ui, -apple-system,
+    BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-kannada: var(--font-noto-sans-kannada), "Noto Sans Kannada", "Tunga",
+    "Nirmala UI", sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Radius & Elevation */
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --shadow-popover: 0 4px 12px rgb(15 23 42 / 0.08);
+  --shadow-modal: 0 16px 40px rgb(15 23 42 / 0.16);
+  --shadow-sticky-edge: 4px 0 6px -4px rgb(15 23 42 / 0.12);
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--color-bg-canvas);
+    color: var(--color-text-primary);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Focus ring standard (WCAG 2.1 AA + forced-colors) */
+  :where(a:any-link, button, input, select, textarea, [tabindex="0"]):focus-visible {
+    outline: 2px solid var(--color-accent-blue);
+    outline-offset: 2px;
+  }
+
+  @media (forced-colors: active) {
+    :where(a:any-link, button, input, select, textarea, [tabindex="0"]):focus-visible {
+      outline: 2px solid Highlight;
+    }
+  }
+}
+
+/* Tabular lining numerals — mandatory for all currency/counts/dates/percentages */
+.num {
+  font-variant-numeric: tabular-nums lining-nums;
+  font-feature-settings: "tnum" 1, "lnum" 1;
+}
+
+/* Kannada script vertical safety: generous line-height prevents ottakshara clipping */
+.kn-text,
+[lang="kn"] {
+  font-family: var(--font-kannada);
+  line-height: 1.55;
+}
+
+/* Visually hidden helper keeping content in accessibility tree */
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+/* Skip link */
+.skip-link {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 100;
+  background: var(--color-action-primary);
+  color: #ffffff;
+  padding: 10px 16px;
+  border-radius: var(--radius-md);
+  font-weight: 600;
+  font-size: 0.875rem;
+  transform: translateY(-140%);
+}
+.skip-link:focus {
+  transform: translateY(0);
+}
+
+/* Native modal <dialog> scroll containment (no body overflow mutation!) */
+dialog:modal {
+  overscroll-behavior: contain;
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-surface);
+  color: var(--color-text-primary);
+  box-shadow: var(--shadow-modal);
+  max-height: 92dvh;
+  max-width: min(calc(100vw - 16px), 680px);
+  width: 100%;
+}
+
+dialog:modal.ledger-dialog-sm {
+  max-width: min(calc(100vw - 16px), 460px);
+}
+
+dialog:modal.ledger-dialog-md {
+  max-width: min(calc(100vw - 16px), 640px);
+}
+
+dialog:modal.ledger-dialog-lg {
+  max-width: min(calc(100vw - 16px), 760px);
+}
+
+dialog:modal.ledger-drawer {
+  margin: 0 0 0 auto;
+  height: 100dvh;
+  max-height: 100dvh;
+  max-width: min(100vw, 480px);
+  border-radius: var(--radius-lg) 0 0 var(--radius-lg);
+}
+
+@media (max-width: 639px) {
+  dialog:modal.ledger-drawer {
+    border-radius: 0;
+    max-width: 100vw;
+  }
+}
+
+dialog::backdrop {
+  background: rgb(15 23 42 / 0.45);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+/* Mobile Navigation Drawer using native <dialog> + CSS scroll snap */
+dialog.nav-drawer {
+  --drawer-width: min(280px, 82dvw, calc(100dvw - 24px));
+  --drawer-backdrop: 0;
+  inset: 0;
+  width: auto;
+  height: auto;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  overflow: visible;
+}
+
+dialog.nav-drawer::backdrop {
+  background: rgb(15 23 42);
+  opacity: calc(var(--drawer-backdrop) * 0.45);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+.nav-drawer-scroller {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--drawer-width) 100%;
+  overflow-x: scroll;
+  overscroll-behavior: none;
+  scrollbar-width: none;
+  scroll-snap-type: x mandatory;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .nav-drawer-scroller {
+    scroll-behavior: smooth;
+  }
+}
+
+.nav-drawer-scroller::after {
+  content: "";
+  scroll-snap-align: end;
+  scroll-initial-target: nearest;
+}
+
+.nav-drawer-sheet {
+  display: flex;
+  flex-direction: column;
+  height: 100svh;
+  background: var(--color-bg-surface);
+  color: var(--color-text-primary);
+  border-right: 1px solid var(--color-border-subtle);
+  overflow-y: auto;
+  scroll-snap-align: start;
+  scrollbar-width: none;
+}
+
+@supports (animation-timeline: scroll()) {
+  dialog.nav-drawer {
+    timeline-scope: --nav-drawer-fade;
+    animation: fade-nav-drawer-backdrop linear both;
+    animation-timeline: --nav-drawer-fade;
+  }
+
+  .nav-drawer-scroller {
+    scroll-timeline: --nav-drawer-fade x;
+  }
+
+  @property --drawer-backdrop {
+    syntax: "<number>";
+    inherits: true;
+    initial-value: 0;
+  }
+
+  @keyframes fade-nav-drawer-backdrop {
+    0% {
+      --drawer-backdrop: 1;
+    }
+    100% {
+      --drawer-backdrop: 0;
+    }
+  }
+}
+
+/* Semantic horizontally-scrollable table region (NO mobile card stacking!) */
+.ledger-table-wrapper {
+  overflow: auto;
+  max-inline-size: 100%;
+  container-type: inline-size;
+  background: var(--color-bg-surface);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-md);
+}
+
+.ledger-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.ledger-table thead th {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
+  background: var(--color-bg-subtle);
+  color: var(--color-text-secondary);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-align: start;
+  border-bottom: 1px solid var(--color-border-subtle);
+  padding: 10px 12px;
+  white-space: nowrap;
+}
+
+.ledger-table thead th.has-sort-btn {
+  padding: 0;
+}
+
+.ledger-table thead th.align-end,
+.ledger-table tbody td.align-end {
+  text-align: end;
+}
+
+.ledger-table thead th.sticky-col {
+  inset-inline-start: 0;
+  z-index: 3;
+  box-shadow: var(--shadow-sticky-edge);
+}
+
+.ledger-table tbody th.sticky-col {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 1;
+  background: var(--color-bg-sticky);
+  font-weight: 400;
+  text-align: start;
+  box-shadow: var(--shadow-sticky-edge);
+}
+
+.ledger-table tbody tr {
+  background: var(--color-bg-surface);
+}
+
+.ledger-table tbody tr:hover > td,
+.ledger-table tbody tr:hover > th.sticky-col {
+  background: var(--color-bg-hover);
+}
+
+.ledger-table tbody tr.row-status-saved > td,
+.ledger-table tbody tr.row-status-saved > th.sticky-col {
+  background: #f0fdf4;
+}
+
+.ledger-table tbody tr.row-status-failed > td,
+.ledger-table tbody tr.row-status-failed > th.sticky-col {
+  background: #fef2f2;
+}
+
+.ledger-table tbody tr.row-status-not-paid > td,
+.ledger-table tbody tr.row-status-not-paid > th.sticky-col {
+  background: #fffdf5;
+}
+
+.ledger-table tbody tr.row-superseded > td,
+.ledger-table tbody tr.row-superseded > th.sticky-col {
+  background: #f8fafc;
+  color: var(--color-text-disabled);
+}
+
+.ledger-table tbody th,
+.ledger-table tbody td {
+  border-bottom: 1px solid var(--color-border-subtle);
+  padding: 8px 12px;
+  vertical-align: middle;
+}
+
+.ledger-table tbody tr:last-child > th,
+.ledger-table tbody tr:last-child > td {
+  border-bottom: 0;
+}
+
+/* Sort chevron driven cleanly by th[aria-sort] */
+.sort-indicator {
+  display: inline-flex;
+  align-items: center;
+  opacity: 0.35;
+  transition: opacity 0.15s ease;
+}
+
+th[aria-sort="ascending"] .sort-indicator,
+th[aria-sort="descending"] .sort-indicator {
+  opacity: 1;
+  color: var(--color-accent-blue);
+}
+
+th[aria-sort="ascending"] .sort-chevron-down,
+th[aria-sort="descending"] .sort-chevron-up {
+  opacity: 0.25;
+}
+
+/* Skeleton shimmer respecting reduced motion */
+@keyframes ledger-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+
+.skeleton-bar {
+  background: var(--color-border-subtle);
+  border-radius: 4px;
+  animation: ledger-pulse 1.5s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-bar {
+    animation: none;
+  }
+}
+
+/* Coarse pointer sizing (prevent iOS zoom on inputs & hit-target comfort) */
+@media (pointer: coarse) {
+  .touch-input {
+    font-size: 1rem !important;
+    min-height: 48px;
+  }
+  .touch-btn {
+    min-height: 44px;
+  }
+}

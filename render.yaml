@@ -1,0 +1,122 @@
+# ==============================================================================
+# Render Blueprint — Finance Ledger & Daily Collection Management System
+# ==============================================================================
+# Deploy via Render Dashboard -> Blueprints -> New Blueprint Instance.
+# NO secret values belong in this file! Every secret uses `sync: false` so you
+# enter it privately inside the Render Dashboard during Blueprint setup.
+#
+# Region note:
+#   Current Supabase project (in `eu-west-1` Ireland) pairs best with
+#   `region: frankfurt` to minimize Backend <-> Database latency.
+#   If you create a new Supabase project in `ap-south-1` (Mumbai) or
+#   `ap-southeast-1` (Singapore), change `region:` below to `singapore` BEFORE
+#   creating the service (Render regions cannot be changed after creation).
+#
+# Plan note:
+#   - `0.5c-512mb` (~$7/mo): recommended always-on production instance (no sleep).
+#   - `free` ($0/mo): staging/demo ONLY (spins down after 15 min idle, ~1 min
+#     cold start, 750 free instance hours/month per workspace, no pre-deploy).
+# ==============================================================================
+
+services:
+  - type: web
+    name: finance-ledger-api
+    runtime: docker
+    region: frankfurt
+    plan: 0.5c-512mb
+    branch: main
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/v1/health/ready
+    # Migrations: take a backup first (`scripts/backup_db.sh`), then run
+    # `alembic upgrade head` explicitly against Supavisor Session Pooler (:5432).
+    # On paid compute plans (0.5c-512mb+) you may uncomment preDeployCommand below
+    # once MIGRATION_DATABASE_URL is configured (NOT supported on `free` plan!):
+    # preDeployCommand: alembic upgrade head
+    envVars:
+      # --- App & Business Defaults ---
+      - key: APP_ENV
+        value: production
+      - key: APP_NAME
+        value: Finance Ledger API
+      - key: APP_TIMEZONE
+        value: Asia/Kolkata
+      - key: DEFAULT_CURRENCY
+        value: INR
+      - key: API_V1_PREFIX
+        value: /api/v1
+      - key: LOG_LEVEL
+        value: INFO
+      - key: DOCS_ENABLED
+        value: "false"
+
+      # --- Database (Supavisor IPv4 pooler; sslmode=require mandatory!) ---
+      # Copy exact aws-<INDEX>-<region>.pooler.supabase.com host from Supabase
+      # Dashboard -> Connect. Use port 5432 (Session Mode) as default.
+      # If switching to port 6543 (Transaction Mode), set DB_USE_NULL_POOL=true
+      # and DB_DISABLE_PREPARED_STATEMENTS=true.
+      # Pool sizing aligned with backend config defaults (3 + 2 = 5 max) to leave
+      # headroom for migrations and nightly pg_dump backups on Supabase Free/Small.
+      - key: DATABASE_URL
+        sync: false
+      - key: MIGRATION_DATABASE_URL
+        sync: false
+      - key: DB_POOL_SIZE
+        value: "3"
+      - key: DB_MAX_OVERFLOW
+        value: "2"
+      - key: DB_POOL_TIMEOUT_SECONDS
+        value: "10"
+      - key: DB_CONNECT_TIMEOUT_SECONDS
+        value: "10"
+      - key: DB_POOL_RECYCLE_SECONDS
+        value: "300"
+      - key: DB_SSL_MODE
+        value: require
+      - key: DB_USE_NULL_POOL
+        value: "false"
+      - key: DB_DISABLE_PREPARED_STATEMENTS
+        value: "false"
+
+      # --- Auth & Session Security (Generate unique CSPRNG values privately!) ---
+      # `__Host-` prefix requires Secure=true, Path=/, and NO Domain attribute.
+      # Do NOT set SESSION_COOKIE_DOMAIN when using the Next.js /api/v1 proxy.
+      - key: SESSION_SECRET_KEY
+        sync: false
+      - key: CSRF_SECRET_KEY
+        sync: false
+      - key: SESSION_COOKIE_NAME
+        value: __Host-fl_session
+      - key: SESSION_COOKIE_SECURE
+        value: "true"
+      - key: SESSION_COOKIE_SAMESITE
+        value: lax
+      - key: SESSION_TTL_HOURS
+        value: "12"
+      - key: SESSION_IDLE_TIMEOUT_MINUTES
+        value: "60"
+
+      # --- CORS, Allowed Hosts, Proxy & URLs (exact origins only; NEVER "*") ---
+      - key: CORS_ORIGINS
+        sync: false
+      - key: ALLOWED_HOSTS
+        sync: false
+      - key: FRONTEND_BASE_URL
+        sync: false
+      # Set explicitly to Render's reverse-proxy CIDR/IP (or '*' only if private
+      # ingress enforces proxy-only access and TRUSTED_PROXY_COUNT is set).
+      - key: FORWARDED_ALLOW_IPS
+        sync: false
+
+      # --- Rate Limiting & Lockout ---
+      - key: RATE_LIMIT_ENABLED
+        value: "true"
+      - key: LOGIN_RATE_LIMIT_PER_MINUTE
+        value: "5"
+      - key: API_RATE_LIMIT_PER_MINUTE
+        value: "300"
+      - key: LOGIN_LOCKOUT_THRESHOLD
+        value: "5"
+      - key: LOGIN_LOCKOUT_MINUTES
+        value: "15"

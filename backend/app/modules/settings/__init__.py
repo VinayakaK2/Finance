@@ -1,0 +1,1 @@
+"""Singleton business settings module."""

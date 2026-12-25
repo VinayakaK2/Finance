@@ -16,6 +16,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import * as React from "react";
 import { useAppContext } from "@/components/providers/AppProviders";
+import { MustChangePasswordGate } from "@/components/layout/MustChangePasswordGate";
 import { GlobalNewLoanDialog } from "@/features/loans/NewLoanModal";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/cn";
@@ -199,6 +200,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   if (!user) {
     return null;
+  }
+
+  if (user.must_change_password) {
+    return <MustChangePasswordGate onSignedOut={handleSignOut} />;
   }
 
   const isNavActive = (href: string) =>

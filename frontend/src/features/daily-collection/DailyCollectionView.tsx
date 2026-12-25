@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { AlertCircle, Clock, Plus, RotateCw, Search } from "lucide-react";
+import { AlertCircle, Clock, Minus, Plus, RotateCw, Search } from "lucide-react";
 import Link from "next/link";
 import * as React from "react";
 import {
@@ -30,11 +30,7 @@ import { LedgerTableShell } from "@/components/data-table/DataTable";
 import { KannadaName } from "@/components/layout/KannadaName";
 import { InrAmount } from "@/components/money/InrAmount";
 import { MoneyInput } from "@/components/money/MoneyInput";
-import {
-  CustomAmountBadge,
-  PaymentStatusBadge,
-  SaveStateBadge,
-} from "@/components/ui/Badge";
+import { PaymentStatusBadge, SaveStateBadge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Dialog } from "@/components/ui/Dialog";
 import {
@@ -101,6 +97,7 @@ interface DailyRowProps {
   isQueueBusy: boolean;
   onAmountChange: (loanId: number, value: string) => void;
   onIncrement: (loanId: number) => void;
+  onDecrement: (loanId: number) => void;
   onToggleNotPaid: (loanId: number) => void;
   onSetToRemaining: (loanId: number) => void;
   onRetrySingle: (loanId: number) => void;
@@ -119,6 +116,7 @@ const DailyCollectionRow = React.memo(function DailyCollectionRow({
   isQueueBusy,
   onAmountChange,
   onIncrement,
+  onDecrement,
   onToggleNotPaid,
   onSetToRemaining,
   onRetrySingle,
@@ -130,12 +128,8 @@ const DailyCollectionRow = React.memo(function DailyCollectionRow({
   const parsedCurrent =
     draft.status === "NOT_PAID" ? 0n : parsePositiveRupeeInput(draft.amountRaw);
   const currentPaise = parsedCurrent ?? 0n;
-  const isCustom =
-    draft.status === "PAID" &&
-    parsedCurrent !== null &&
-    parsedCurrent > 0n &&
-    currentPaise !== defaultPaise;
-  const diffPaise = currentPaise - defaultPaise;
+  const canDecrement =
+    draft.status === "PAID" && currentPaise > defaultPaise && defaultPaise > 0n;
 
   const isLocked =
     draft.saveState === "saving" ||
@@ -156,10 +150,10 @@ const DailyCollectionRow = React.memo(function DailyCollectionRow({
 
   return (
     <tr className={trClass}>
-      <td className="num hidden sm:table-cell text-xs text-[var(--color-text-muted)] w-10">
+      <td className="num text-xs text-[var(--color-text-muted)] w-10">
         {index + 1}
       </td>
-      <th scope="row" className="sticky-col min-w-[144px] sm:min-w-[200px]">
+      <th scope="row" className="sticky-col min-w-[136px] sm:min-w-[152px]">
         <Link
           href={`/loans/${row.loan_id}`}
           className="hover:underline focus-visible:underline"
@@ -180,17 +174,22 @@ const DailyCollectionRow = React.memo(function DailyCollectionRow({
       <td className="align-end text-xs text-[var(--color-text-muted)] whitespace-nowrap">
         <InrAmount value={row.default_daily_amount} />
       </td>
-      <td className="align-end min-w-[168px]">
+      <td className="align-end min-w-[152px]">
         {draft.saveState === "recorded" || draft.saveState === "saved" ? (
-          <div className="flex flex-col items-end gap-0.5">
-            <span className="num text-sm font-semibold text-[var(--color-text-primary)]">
-              <InrAmount value={paiseToWireString(currentPaise)} />
-            </span>
-            {isCustom ? <CustomAmountBadge /> : null}
-          </div>
+          <span className="num text-sm font-semibold text-[var(--color-text-primary)]">
+            <InrAmount value={paiseToWireString(currentPaise)} />
+          </span>
         ) : (
           <div className="flex flex-col items-end gap-1">
-            <div className="flex items-center gap-1.5">
+            <div className="flex items-center gap-1">
+              <Button
+                variant="icon"
+                disabled={isLocked || !canDecrement}
+                aria-label={`Subtract ${formatInr(row.default_daily_amount)} for ${displayName}`}
+                onClick={() => onDecrement(row.loan_id)}
+              >
+                <Minus className="h-3.5 w-3.5" aria-hidden="true" />
+              </Button>
               <MoneyInput
                 compact
                 inputRef={(el) => registerInputRef(index, el)}
@@ -209,7 +208,7 @@ const DailyCollectionRow = React.memo(function DailyCollectionRow({
                 disabled={isLocked || draft.status === "NOT_PAID"}
                 aria-label={`Collection amount in rupees for ${displayName}`}
                 aria-invalid={isOverpayment || isInvalidAmount}
-                className="w-[112px] max-sm:w-[100px]"
+                className="w-[82px] max-sm:w-[76px]"
               />
               <Button
                 variant="icon"
@@ -235,17 +234,15 @@ const DailyCollectionRow = React.memo(function DailyCollectionRow({
                   Set {formatInr(row.remaining)}
                 </button>
               </div>
-            ) : isCustom ? (
-              <div className="flex items-center gap-1 text-[11px] text-[var(--color-warn-text)]">
-                <CustomAmountBadge />
-                <span className="num">{formatSignedInr(diffPaise)}</span>
-              </div>
             ) : null}
           </div>
         )}
       </td>
-      <td className="min-w-[172px]">
-        <div className="flex items-center gap-2">
+      <td className="num whitespace-nowrap text-xs text-[var(--color-text-secondary)]">
+        {row.last_paid_date ? formatDateIst(row.last_paid_date) : "—"}
+      </td>
+      <td className="min-w-[136px] whitespace-nowrap">
+        <div className="flex items-center gap-1.5">
           <PaymentStatusBadge status={draft.status} />
           {draft.saveState === "pending" || draft.saveState === "failed" ? (
             <Button
@@ -270,11 +267,12 @@ const DailyCollectionRow = React.memo(function DailyCollectionRow({
           ) : null}
         </div>
       </td>
-      <td className="min-w-[144px]">
+      <td className="min-w-[144px] whitespace-nowrap pr-4">
         <div className="flex flex-col items-start gap-1">
           <div className="flex items-center gap-2">
             <SaveStateBadge state={draft.saveState} />
-            {draft.saveState === "recorded" && draft.savedEntry ? (
+            {(draft.saveState === "recorded" || draft.saveState === "saved") &&
+            draft.savedEntry ? (
               <button
                 type="button"
                 onClick={() => onOpenCorrection(draft.savedEntry!, row.remaining)}
@@ -412,6 +410,9 @@ export function DailyCollectionView() {
     let paidPendingCount = 0;
     let notPaidPendingCount = 0;
     let recordedOrSavedCount = 0;
+    let todayPaidCount = 0;
+    let todayNotPaidCount = 0;
+    let todayCollectedPaise = 0n;
     let failedCount = 0;
     let pendingCashPaise = 0n;
     const overpaymentLoanIds = new Set<number>();
@@ -422,6 +423,13 @@ export function DailyCollectionView() {
       if (!draft) continue;
       if (draft.saveState === "saved" || draft.saveState === "recorded") {
         recordedOrSavedCount += 1;
+        const confirmed = draft.savedEntry ?? row.existing_entry;
+        if (confirmed?.status === "PAID") {
+          todayPaidCount += 1;
+          todayCollectedPaise += parseMoneyToPaise(confirmed.amount) ?? 0n;
+        } else if (confirmed?.status === "NOT_PAID") {
+          todayNotPaidCount += 1;
+        }
         continue;
       }
       if (draft.saveState === "failed") {
@@ -449,6 +457,9 @@ export function DailyCollectionView() {
       notPaidPendingCount,
       submittableCount: paidPendingCount + notPaidPendingCount,
       recordedOrSavedCount,
+      todayPaidCount,
+      todayNotPaidCount,
+      todayCollectedPaise,
       failedCount,
       pendingCashPaise,
       overpaymentLoanIds,
@@ -533,6 +544,32 @@ export function DailyCollectionView() {
         if (curr.status === "NOT_PAID") return curr;
         const currentPaise = parsePositiveRupeeInput(curr.amountRaw) ?? 0n;
         const nextRaw = paiseToPlainRupeeInput(currentPaise + stepPaise);
+        return {
+          ...curr,
+          amountRaw: nextRaw,
+          previousPaidRaw: nextRaw,
+          dirty: true,
+          idempotencyKey:
+            curr.saveState === "failed"
+              ? createIdempotencyKey(`dc-${loanId}`)
+              : curr.idempotencyKey,
+        };
+      });
+    },
+    [rowMap, updateDraft]
+  );
+
+  const handleDecrement = React.useCallback(
+    (loanId: number) => {
+      const row = rowMap.get(loanId);
+      if (!row) return;
+      const stepPaise = parseMoneyToPaise(row.default_daily_amount) ?? 0n;
+      updateDraft(loanId, (curr) => {
+        if (curr.status === "NOT_PAID") return curr;
+        const currentPaise = parsePositiveRupeeInput(curr.amountRaw) ?? 0n;
+        const nextPaise = currentPaise - stepPaise;
+        if (nextPaise <= 0n) return curr;
+        const nextRaw = paiseToPlainRupeeInput(nextPaise);
         return {
           ...curr,
           amountRaw: nextRaw,
@@ -748,8 +785,8 @@ export function DailyCollectionView() {
         queryClient.invalidateQueries({ queryKey: ["ledger"] }),
         queryClient.invalidateQueries({ queryKey: ["reports"] }),
       ];
-      if (summary.alreadyRecordedCount > 0) {
-        // Pull authoritative existing_entry records so Correct link and real amounts appear
+      if (summary.alreadyRecordedCount > 0 || summary.savedCount > 0) {
+        // Pull authoritative existing_entry records and updated last_paid_date
         invalidations.push(
           queryClient.invalidateQueries({ queryKey: ["daily-collection"] })
         );
@@ -760,7 +797,7 @@ export function DailyCollectionView() {
         notify(
           `${summary.savedCount} saved${
             summary.alreadyRecordedCount > 0
-              ? ` · ${summary.alreadyRecordedCount} already recorded`
+              ? ` · ${summary.alreadyRecordedCount} already saved`
               : ""
           }.`
         );
@@ -905,46 +942,33 @@ export function DailyCollectionView() {
         </div>
       ) : null}
 
-      {/* Read-Only Summary Mini Cards */}
+      {/* Read-Only Summary Cards (Active Loans + Today's Collection) */}
       {rows.length > 0 ? (
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          <div className="surface-card px-4 py-3.5">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div className="surface-card px-5 py-4">
             <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--color-text-muted)]">
               Active Loans
             </p>
-            <p className="num mt-1 text-xl font-semibold text-[var(--color-text-primary)]">
+            <p className="num mt-1 text-2xl font-semibold text-[var(--color-text-primary)]">
               {rows.length}
             </p>
-            <p className="text-[11px] text-[var(--color-text-muted)]">
-              {metrics.recordedOrSavedCount} already saved
+            <p className="mt-0.5 text-xs text-[var(--color-text-muted)]">
+              {metrics.recordedOrSavedCount} saved
             </p>
           </div>
-          <div className="surface-card px-4 py-3.5">
+          <div className="surface-card px-5 py-4">
             <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#047857]">
-              Paid (Pending)
+              Today&apos;s Collection
             </p>
-            <p className="num mt-1 text-xl font-semibold text-[#047857]">
-              {metrics.paidPendingCount}
+            <p className="num mt-1 text-2xl font-semibold text-[#047857]">
+              {formatInr(metrics.todayCollectedPaise)}
             </p>
-            <p className="text-[11px] text-[var(--color-text-muted)]">Ready to submit</p>
-          </div>
-          <div className="surface-card px-4 py-3.5">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#92400e]">
-              Not Paid (Pending)
+            <p className="mt-0.5 text-xs text-[var(--color-text-muted)]">
+              {metrics.todayPaidCount} paid
+              {metrics.todayNotPaidCount > 0
+                ? ` · ${metrics.todayNotPaidCount} not paid`
+                : ""}
             </p>
-            <p className="num mt-1 text-xl font-semibold text-[#92400e]">
-              {metrics.notPaidPendingCount}
-            </p>
-            <p className="text-[11px] text-[var(--color-text-muted)]">Recorded as ₹0</p>
-          </div>
-          <div className="surface-card px-4 py-3.5">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#1d4ed8]">
-              Pending Total Cash
-            </p>
-            <p className="num mt-1 text-xl font-semibold text-[var(--color-text-primary)]">
-              {formatInr(metrics.pendingCashPaise)}
-            </p>
-            <p className="text-[11px] text-[var(--color-text-muted)]">Across pending rows</p>
           </div>
         </div>
       ) : null}
@@ -1006,7 +1030,7 @@ export function DailyCollectionView() {
           retrying={dailyQuery.isFetching}
         />
       ) : dailyQuery.isLoading ? (
-        <TableSkeleton rows={10} columns={7} rowHeight={52} />
+        <TableSkeleton rows={10} columns={9} rowHeight={52} />
       ) : rows.length === 0 ? (
         <EmptyState
           title="No active loans due for collection"
@@ -1037,28 +1061,29 @@ export function DailyCollectionView() {
       ) : (
         <LedgerTableShell
           caption="Daily Collection fast-entry ledger"
-          minWidth="920px"
+          minWidth="980px"
           busy={dailyQuery.isFetching && !isQueueBusy}
         >
           <thead>
             <tr>
-              <th scope="col" className="hidden sm:table-cell w-10">
+              <th scope="col" className="w-10">
                 #
               </th>
-              <th scope="col" className="sticky-col min-w-[144px] sm:min-w-[200px]">
+              <th scope="col" className="sticky-col min-w-[136px] sm:min-w-[152px]">
                 Borrower
               </th>
               <th scope="col" className="align-end">
-                Loan Amt
+                Loan Amount
               </th>
               <th scope="col">Loan Date</th>
               <th scope="col" className="align-end">
                 Default
               </th>
               <th scope="col" className="align-end">
-                Amount Today
+                Today
               </th>
-              <th scope="col">Status / Action</th>
+              <th scope="col">Last Paid Date</th>
+              <th scope="col">Status</th>
               <th scope="col">Save State</th>
             </tr>
           </thead>
@@ -1077,6 +1102,7 @@ export function DailyCollectionView() {
                   isQueueBusy={isQueueBusy}
                   onAmountChange={handleAmountChange}
                   onIncrement={handleIncrement}
+                  onDecrement={handleDecrement}
                   onToggleNotPaid={handleToggleNotPaid}
                   onSetToRemaining={handleSetToRemaining}
                   onRetrySingle={(loanId) => void executeSubmission([loanId], { isRetry: true })}
@@ -1098,20 +1124,7 @@ export function DailyCollectionView() {
           className="fixed bottom-0 left-0 right-0 z-30 border-t border-[var(--color-border-subtle)] bg-white/92 px-4 py-3.5 shadow-[var(--shadow-dock)] backdrop-blur-md lg:left-[248px]"
           style={{ paddingBottom: "max(0.875rem, env(safe-area-inset-bottom))" }}
         >
-          <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-3">
-            <div className="num text-xs sm:text-sm text-[var(--color-text-secondary)]">
-              <strong className="text-[var(--color-text-primary)]">
-                {metrics.submittableCount}
-              </strong>{" "}
-              to submit ({metrics.paidPendingCount} Paid · {metrics.notPaidPendingCount}{" "}
-              Not Paid)
-              <span className="mx-2 text-[var(--color-text-disabled)]">·</span>
-              Total Cash:{" "}
-              <strong className="text-[var(--color-text-primary)]">
-                {formatInr(metrics.pendingCashPaise)}
-              </strong>
-            </div>
-
+          <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-end gap-3">
             <div className="flex items-center gap-2 max-sm:w-full">
               {failedLoanIds.length > 0 ? (
                 <Button
@@ -1129,10 +1142,10 @@ export function DailyCollectionView() {
                 className="max-sm:flex-1"
                 disabled={metrics.submittableCount === 0 || isQueueBusy}
                 loading={isQueueBusy}
-                loadingText="Saving rows…"
+                loadingText="Saving…"
                 onClick={openConfirmModal}
               >
-                Submit Daily Collection ({metrics.submittableCount})
+                Submit
               </Button>
             </div>
           </div>

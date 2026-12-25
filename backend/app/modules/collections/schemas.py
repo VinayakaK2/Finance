@@ -57,6 +57,7 @@ class DailyCollectionRowDTO(BaseModel):
     remaining: DecimalStr
     collection_pct: DecimalStr
     previous_day_status: Literal["PAID", "NOT_PAID", "NONE"]
+    last_paid_date: str | None = None
     loan_version: int
     existing_entry: CollectionEntryDTO | None = None
 

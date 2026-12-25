@@ -235,6 +235,7 @@ export interface DailyCollectionRowDTO {
   remaining: string;
   collection_pct: string;
   previous_day_status: "PAID" | "NOT_PAID" | "NONE";
+  last_paid_date?: string | null;
   loan_version: number;
   existing_entry: CollectionEntryDTO | null;
 }

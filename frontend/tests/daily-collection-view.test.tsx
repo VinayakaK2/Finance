@@ -51,6 +51,7 @@ const DAILY_FIXTURE: DailyCollectionResponseDTO = {
       remaining: "40000.00",
       collection_pct: "20.00",
       previous_day_status: "PAID",
+      last_paid_date: "2026-12-23",
       loan_version: 1,
       existing_entry: null,
     },
@@ -72,6 +73,7 @@ const DAILY_FIXTURE: DailyCollectionResponseDTO = {
       remaining: "21000.00",
       collection_pct: "30.00",
       previous_day_status: "PAID",
+      last_paid_date: null,
       loan_version: 1,
       existing_entry: null,
     },
@@ -92,7 +94,7 @@ describe("DailyCollectionView (confirmation dialog + partial failure retry)", ()
     vi.restoreAllMocks();
   });
 
-  it("defaults Paid, toggles Not Paid to ₹0, increments with +, opens Confirm modal, and retries only failed row with same Idempotency-Key", async () => {
+  it("defaults Paid, toggles Not Paid to ₹0, steps with +/- without Custom badge, shows Today's Collection card, submits cleanly, and retries only failed row with same Idempotency-Key", async () => {
     const user = userEvent.setup();
     const postCalls: Array<{ loanId: number; key: string | null }> = [];
     let failLoan2Once = true;
@@ -170,14 +172,26 @@ describe("DailyCollectionView (confirmation dialog + partial failure retry)", ()
 
     renderWithQuery(<DailyCollectionView />);
 
-    // Renders semantic table
+    // Renders semantic 9-column table and ONLY Active Loans + Today's Collection cards
     const table = await screen.findByRole("table");
     expect(table).toBeInTheDocument();
+    expect(screen.getByText("Active Loans")).toBeInTheDocument();
+    expect(screen.getByText("Today's Collection")).toBeInTheDocument();
+    expect(screen.queryByText(/Pending Total Cash/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Paid \(Pending\)/i)).not.toBeInTheDocument();
+    expect(screen.getByRole("columnheader", { name: "Last Paid Date" })).toBeInTheDocument();
+    expect(screen.getByText("23 Dec 2026")).toBeInTheDocument();
 
-    // Increment loan 1 via + button (₹500 -> ₹1,000) -> Custom badge appears
+    // Increment loan 1 via + button (₹500 -> ₹1,000 -> ₹1,500), then decrement with - back to ₹1,000
+    // Inline "Custom" badge must NOT appear under the input!
     const addBtn = screen.getByRole("button", { name: /Add ₹500 for ರಮೇಶ್/ });
+    const subBtn = screen.getByRole("button", { name: /Subtract ₹500 for ರಮೇಶ್/ });
+    expect(subBtn).toBeDisabled();
     await user.click(addBtn);
-    expect(screen.getByText("Custom")).toBeInTheDocument();
+    await user.click(addBtn);
+    expect(subBtn).toBeEnabled();
+    await user.click(subBtn);
+    expect(screen.queryByText("Custom")).not.toBeInTheDocument();
 
     // Toggle loan 2 to Not Paid (₹0)
     const notPaidBtn = screen.getByRole("button", {
@@ -186,14 +200,14 @@ describe("DailyCollectionView (confirmation dialog + partial failure retry)", ()
     await user.click(notPaidBtn);
     expect(screen.getByRole("button", { name: /Restore ಮಹೇಶ್/ })).toBeInTheDocument();
 
-    // Open Confirmation Modal
-    await user.click(screen.getByRole("button", { name: /Submit Daily Collection \(2\)/ }));
+    // Open Confirmation Modal via plain "Submit" button (no count)
+    expect(screen.queryByText(/to submit/i)).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Submit" }));
     const dialog = screen.getByRole("dialog");
     expect(within(dialog).getByText("2 active loans")).toBeInTheDocument();
     expect(within(dialog).getAllByText("1 loan")).toHaveLength(2);
     expect(within(dialog).getAllByText("₹1,000").length).toBeGreaterThanOrEqual(1);
     expect(within(dialog).getByText(/Not Paid list \(1\)/)).toBeInTheDocument();
-    expect(within(dialog).getByText(/Custom amounts changed from default \(1\)/)).toBeInTheDocument();
 
     // Confirm & Save -> loan 1 saves, loan 2 fails (500)
     await user.click(within(dialog).getByRole("button", { name: /Confirm & Save \(2\)/ }));
@@ -203,6 +217,8 @@ describe("DailyCollectionView (confirmation dialog + partial failure retry)", ()
     });
     expect(screen.getByText("Saved")).toBeInTheDocument();
     expect(screen.getByText("Failed")).toBeInTheDocument();
+    // Today's Collection card updates immediately with saved PAID amount (₹1,000)
+    expect(screen.getAllByText("₹1,000").length).toBeGreaterThanOrEqual(2);
 
     const firstLoan2Key = postCalls.find((c) => c.loanId === 2)?.key;
     expect(firstLoan2Key).toBeTruthy();
@@ -241,7 +257,7 @@ describe("DailyCollectionView (confirmation dialog + partial failure retry)", ()
     await user.clear(amountInput);
     expect(screen.getByText(/Enter > ₹0 or mark Not Paid/)).toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: /Submit Daily Collection \(2\)/ }));
+    await user.click(screen.getByRole("button", { name: "Submit" }));
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 });

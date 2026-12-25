@@ -145,8 +145,8 @@ export function SaveStateBadge({
       );
     case "recorded":
       return (
-        <Badge tone="neutral" icon={<Check className="h-3 w-3" aria-hidden="true" />}>
-          Already Recorded
+        <Badge tone="ok" icon={<Check className="h-3 w-3" aria-hidden="true" />}>
+          Saved
         </Badge>
       );
     case "failed":

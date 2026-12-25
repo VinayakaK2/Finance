@@ -350,7 +350,7 @@ def run() -> None:
         amt_inp = page.locator("main table tbody tr").first.locator("input[type='text']")
         expect(amt_inp).to_have_value("500")
 
-        page.get_by_role("button", name="Submit Daily Collection (1)").click()
+        page.get_by_role("button", name="Submit", exact=True).click()
         confirm_dlg = page.locator("dialog[open]")
         expect(confirm_dlg).to_be_visible()
         expect(confirm_dlg).to_contain_text("Confirm Daily Collection")
@@ -406,14 +406,14 @@ def run() -> None:
         loan2_row = dc_rows.filter(has_text="₹20,000")
         loan3_row = dc_rows.filter(has_text="₹10,000")
         loan1_row = dc_rows.filter(has_text="₹50,000")
-        expect(loan1_row).to_contain_text("Already Recorded")
+        expect(loan1_row).to_contain_text("Saved")
 
-        # Test + increment button (200 -> 400) then custom amount 700 on Loan 2
+        # Test + increment button (200 -> 400) then custom amount 700 on Loan 2 (no inline Custom badge)
         loan2_row.get_by_role("button", name=re.compile(r"Add ₹200")).click()
         loan2_inp = loan2_row.locator("input[type='text']")
         expect(loan2_inp).to_have_value("400")
         loan2_inp.fill("700")
-        expect(loan2_row).to_contain_text("Custom")
+        expect(loan2_row).not_to_contain_text("Custom")
 
         # Toggle Not Paid (₹0) on Loan 3
         loan3_row.get_by_role("button", name=re.compile(r"Mark .* as Not Paid")).click()
@@ -422,7 +422,7 @@ def run() -> None:
         expect(loan3_row.locator("input[type='text']")).to_be_disabled()
         expect(loan3_row.get_by_role("button", name=re.compile(r"Restore .* as Paid"))).to_be_visible()
 
-        page.get_by_role("button", name="Submit Daily Collection (2)").click()
+        page.get_by_role("button", name="Submit", exact=True).click()
         confirm_dlg = page.locator("dialog[open]")
         expect(confirm_dlg).to_contain_text("1 loan")
         expect(confirm_dlg).to_contain_text("₹700")
@@ -622,7 +622,7 @@ def run() -> None:
 
         # --- TC-M09: Partial failure simulation (500 on Ganesh, Suresh succeeds, Retry Failed (1)) ---
         page.goto(f"{FRONTEND_URL}/daily-collection", wait_until="networkidle")
-        expect(page.get_by_role("button", name="Submit Daily Collection (2)")).to_be_visible()
+        expect(page.get_by_role("button", name="Submit", exact=True)).to_be_visible()
 
         def fail_ganesh(route: Any) -> None:
             if route.request.method == "POST":
@@ -652,7 +652,7 @@ def run() -> None:
         allow_expected_http_error["active"] = True
         allow_expected_http_error["codes"] = {"500"}
 
-        page.get_by_role("button", name="Submit Daily Collection (2)").click()
+        page.get_by_role("button", name="Submit", exact=True).click()
         page.locator("dialog[open]").get_by_role("button", name="Confirm & Save (2)").click()
 
         suresh_row = page.locator("main table tbody tr").filter(has_text="ಸುರೇಶ್")

@@ -79,15 +79,28 @@ describe("Dashboard & Login compliance assertions", () => {
 
     const { container } = wrap(<DashboardPage />);
 
-    // Plain-text summary appears cleanly
+    // Essential metrics & plain-text summary appear cleanly
     expect(await screen.findByText("₹5,00,000")).toBeInTheDocument();
     expect(screen.getByText(/Collected: ₹2,10,000/)).toBeInTheDocument();
     expect(screen.getByText(/Adjustments: ₹15,000/)).toBeInTheDocument();
     expect(screen.getByText(/Remaining: ₹2,75,000/)).toBeInTheDocument();
     expect(screen.getByText(/Collection: 45%/)).toBeInTheDocument();
+    expect(screen.getByText("Active Outstanding")).toBeInTheDocument();
+    expect(screen.getByText("₹2,75,000")).toBeInTheDocument();
+    expect(screen.getByText("Active Loans")).toBeInTheDocument();
+    expect(screen.getByText("9")).toBeInTheDocument();
+    expect(screen.getByText("Completed Loans")).toBeInTheDocument();
+    expect(screen.getByText("3")).toBeInTheDocument();
 
-    // STRICT NEGATIVE ASSERTIONS
+    // STRICT NEGATIVE ASSERTIONS (removed cards, sections, charts, progress bars)
     expect(screen.queryByText(/Today's Collection/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Actual Disbursed/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Recorded Collections/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Completion Adjustments/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Accounted Settled/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Active Borrowers/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Quick jumps/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Recent Active Loans/i)).not.toBeInTheDocument();
     expect(screen.queryByRole("progressbar")).not.toBeInTheDocument();
     expect(container.querySelector("progress")).toBeNull();
     expect(container.querySelector("canvas")).toBeNull();

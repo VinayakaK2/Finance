@@ -151,7 +151,10 @@ def get_daily_collection_sheet(
     sql = text(
         f"""
         WITH entry_totals AS (
-            SELECT ce.loan_id, COALESCE(SUM(ce.amount), 0.00)::numeric(14,2) AS recorded_collected
+            SELECT
+                ce.loan_id,
+                COALESCE(SUM(ce.amount), 0.00)::numeric(14,2) AS recorded_collected,
+                MAX(ce.collection_date) AS last_paid_date
             FROM public.collection_entries ce
             JOIN public.loans l2 ON l2.id = ce.loan_id
             WHERE ce.is_active = true AND ce.status = 'PAID' AND l2.status = 'ACTIVE'
@@ -186,6 +189,7 @@ def get_daily_collection_sheet(
             l.default_daily_amount,
             l.version AS loan_version,
             COALESCE(e.recorded_collected, 0.00)::numeric(14,2) AS recorded_collected,
+            e.last_paid_date AS last_paid_date,
             pe.status AS previous_day_status,
             de.id AS entry_id,
             de.collection_date AS entry_collection_date,
@@ -289,6 +293,9 @@ def get_daily_collection_sheet(
                 remaining=bal.remaining,
                 collection_pct=bal.collection_pct,
                 previous_day_status=prev_status,  # type: ignore[arg-type]
+                last_paid_date=r["last_paid_date"].isoformat()
+                if r["last_paid_date"] is not None
+                else None,
                 loan_version=int(r["loan_version"]),
                 existing_entry=existing,
             )

@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { AlertTriangle, Clock, Plus } from "lucide-react";
+import { AlertTriangle, Clock, Pencil, Plus } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import * as React from "react";
@@ -402,21 +402,36 @@ export default function LoanDetailPage() {
                 }
               />
             ) : (
-              <LedgerTableShell caption="Loan collection history">
+              <LedgerTableShell
+                caption="Loan collection history"
+                tableClassName="table-fixed-cols"
+                colgroup={
+                  <colgroup>
+                    <col style={{ width: "13%" }} />
+                    <col style={{ width: "17%" }} />
+                    <col style={{ width: "11%" }} />
+                    <col style={{ width: "10%" }} />
+                    <col style={{ width: "11%" }} />
+                    <col style={{ width: "15%" }} />
+                    <col style={{ width: "14%" }} />
+                    <col style={{ width: "9%" }} />
+                  </colgroup>
+                }
+              >
                 <thead>
                   <tr>
-                    <th scope="col">Payment Date</th>
-                    <th scope="col">Recorded At (IST)</th>
-                    <th scope="col" className="align-end">
+                    <th scope="col" className="align-center">Payment Date</th>
+                    <th scope="col" className="align-center">Recorded At (IST)</th>
+                    <th scope="col" className="align-center">
                       Amount
                     </th>
-                    <th scope="col" className="align-end">
+                    <th scope="col" className="align-center">
                       Default
                     </th>
-                    <th scope="col">Status</th>
-                    <th scope="col">Flags</th>
+                    <th scope="col" className="align-center">Status</th>
+                    <th scope="col" className="align-center">Flags</th>
                     <th scope="col">By</th>
-                    <th scope="col">Action</th>
+                    <th scope="col" className="align-center">Action</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -428,30 +443,30 @@ export default function LoanDetailPage() {
                         className={superseded ? "row-superseded" : ""}
                       >
                         <td
-                          className={`num whitespace-nowrap text-sm ${
+                          className={`num align-center whitespace-nowrap text-sm ${
                             superseded ? "line-through" : "font-medium"
                           }`}
                         >
                           {formatDateIst(entry.collection_date)}
                         </td>
-                        <td className="num whitespace-nowrap text-xs text-[var(--color-text-secondary)]">
+                        <td className="num align-center whitespace-nowrap text-xs text-[var(--color-text-secondary)]">
                           {formatDateTimeIst(entry.created_at, { omitZone: true })}
                         </td>
                         <td
-                          className={`align-end font-semibold ${
+                          className={`align-center whitespace-nowrap font-semibold ${
                             superseded ? "line-through" : ""
                           }`}
                         >
                           <InrAmount value={entry.amount} />
                         </td>
-                        <td className="align-end text-xs text-[var(--color-text-muted)]">
+                        <td className="align-center whitespace-nowrap text-xs text-[var(--color-text-muted)]">
                           <InrAmount value={entry.default_amount_snapshot} />
                         </td>
-                        <td>
+                        <td className="align-center">
                           <PaymentStatusBadge status={entry.status} />
                         </td>
-                        <td>
-                          <div className="flex flex-wrap gap-1">
+                        <td className="align-center">
+                          <div className="flex flex-wrap justify-center gap-1 max-sm:justify-start">
                             {entry.is_backdated ? <BackdatedBadge /> : null}
                             {entry.is_custom_amount ? <CustomAmountBadge /> : null}
                             {entry.entry_source === "CORRECTION" ? (
@@ -468,14 +483,16 @@ export default function LoanDetailPage() {
                             </p>
                           ) : null}
                         </td>
-                        <td>
+                        <td className="align-center">
                           {!superseded && loan.status === "ACTIVE" ? (
                             <button
                               type="button"
+                              aria-label={`Edit entry for ${formatDateIst(entry.collection_date)}`}
+                              title="Edit / correct entry"
                               onClick={() => setCorrectionEntry(entry)}
-                              className="text-xs font-medium text-[var(--color-accent-blue)] hover:underline cursor-pointer"
+                              className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-[#cbd5e1] bg-white text-[var(--color-accent-blue)] transition-colors hover:border-[#3b82f6] hover:bg-[#eff6ff] cursor-pointer"
                             >
-                              Correct
+                              <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
                             </button>
                           ) : (
                             <span className="text-xs text-[var(--color-text-disabled)]">—</span>

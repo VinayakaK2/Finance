@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { AlertCircle, Clock, Minus, Plus, RotateCw, Search } from "lucide-react";
+import { AlertCircle, Clock, Minus, Pencil, Plus, RotateCw, Search } from "lucide-react";
 import Link from "next/link";
 import * as React from "react";
 import {
@@ -150,7 +150,7 @@ const DailyCollectionRow = React.memo(function DailyCollectionRow({
 
   return (
     <tr className={trClass}>
-      <td className="num text-xs text-[var(--color-text-muted)] w-8">
+      <td className="num align-center text-xs text-[var(--color-text-muted)]">
         {index + 1}
       </td>
       <th scope="row" className="min-w-0">
@@ -165,23 +165,23 @@ const DailyCollectionRow = React.memo(function DailyCollectionRow({
           />
         </Link>
       </th>
-      <td data-label="Loan:" className="align-end font-medium whitespace-nowrap">
+      <td data-label="Loan:" className="align-center font-medium whitespace-nowrap">
         <InrAmount value={row.loan_amount} />
       </td>
-      <td data-label="Date:" className="num whitespace-nowrap text-xs text-[var(--color-text-secondary)]">
+      <td data-label="Date:" className="num align-center whitespace-nowrap text-xs text-[var(--color-text-secondary)]">
         {formatDateIst(row.loan_date)}
       </td>
-      <td data-label="Def:" className="align-end text-xs text-[var(--color-text-muted)] whitespace-nowrap">
+      <td data-label="Def:" className="align-center text-xs text-[var(--color-text-muted)] whitespace-nowrap">
         <InrAmount value={row.default_daily_amount} />
       </td>
-      <td data-label="Today:" className="align-end whitespace-nowrap">
+      <td data-label="Today:" className="align-center whitespace-nowrap">
         {draft.saveState === "recorded" || draft.saveState === "saved" ? (
           <span className="num font-semibold text-[var(--color-text-primary)]">
             <InrAmount value={paiseToWireString(currentPaise)} />
           </span>
         ) : (
-          <div className="flex flex-col items-end gap-1 max-sm:items-start">
-            <div className="flex items-center gap-1">
+          <div className="flex flex-col items-center gap-1 max-sm:items-start">
+            <div className="flex items-center justify-center gap-1">
               <Button
                 variant="icon"
                 className="h-7 w-7 max-sm:h-8 max-sm:w-8"
@@ -209,7 +209,7 @@ const DailyCollectionRow = React.memo(function DailyCollectionRow({
                 disabled={isLocked || draft.status === "NOT_PAID"}
                 aria-label={`Collection amount in rupees for ${displayName}`}
                 aria-invalid={isOverpayment || isInvalidAmount}
-                className="w-[74px] max-sm:w-[72px]"
+                className="w-[64px] max-sm:w-[68px]"
               />
               <Button
                 variant="icon"
@@ -240,11 +240,11 @@ const DailyCollectionRow = React.memo(function DailyCollectionRow({
           </div>
         )}
       </td>
-      <td data-label="Last Paid:" className="num whitespace-nowrap text-xs text-[var(--color-text-secondary)]">
+      <td data-label="Last Paid:" className="num align-center whitespace-nowrap text-xs text-[var(--color-text-secondary)]">
         {row.last_paid_date ? formatDateIst(row.last_paid_date) : "—"}
       </td>
-      <td className="whitespace-nowrap">
-        <div className="flex flex-wrap items-center gap-1">
+      <td className="align-center whitespace-nowrap">
+        <div className="flex flex-wrap items-center justify-center gap-1 max-sm:justify-start">
           <PaymentStatusBadge status={draft.status} />
           {draft.saveState === "pending" || draft.saveState === "failed" ? (
             <Button
@@ -269,18 +269,20 @@ const DailyCollectionRow = React.memo(function DailyCollectionRow({
           ) : null}
         </div>
       </td>
-      <td className="whitespace-nowrap">
-        <div className="flex flex-col items-start gap-1">
-          <div className="flex flex-wrap items-center gap-1.5">
+      <td className="align-center whitespace-nowrap">
+        <div className="flex flex-col items-center gap-1 max-sm:items-start">
+          <div className="flex items-center justify-center gap-1.5">
             <SaveStateBadge state={draft.saveState} />
             {(draft.saveState === "recorded" || draft.saveState === "saved") &&
             draft.savedEntry ? (
               <button
                 type="button"
+                aria-label={`Edit entry for ${displayName}`}
+                title="Edit / correct entry"
                 onClick={() => onOpenCorrection(draft.savedEntry!, row.remaining)}
-                className="text-xs font-medium text-[var(--color-accent-blue)] hover:underline cursor-pointer"
+                className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-[#cbd5e1] bg-white text-[var(--color-accent-blue)] transition-colors hover:border-[#3b82f6] hover:bg-[#eff6ff] cursor-pointer"
               >
-                Correct
+                <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
             ) : null}
             {draft.saveState === "failed" ? (
@@ -1064,26 +1066,48 @@ export function DailyCollectionView() {
         <LedgerTableShell
           caption="Daily Collection fast-entry ledger"
           busy={dailyQuery.isFetching && !isQueueBusy}
+          tableClassName="table-fixed-cols"
+          colgroup={
+            <colgroup>
+              <col style={{ width: "4%" }} />
+              <col style={{ width: "14%" }} />
+              <col style={{ width: "10%" }} />
+              <col style={{ width: "10%" }} />
+              <col style={{ width: "8%" }} />
+              <col style={{ width: "17%" }} />
+              <col style={{ width: "10%" }} />
+              <col style={{ width: "14%" }} />
+              <col style={{ width: "13%" }} />
+            </colgroup>
+          }
         >
           <thead>
             <tr>
-              <th scope="col" className="w-8">
+              <th scope="col" className="align-center">
                 #
               </th>
               <th scope="col">Borrower</th>
-              <th scope="col" className="align-end">
+              <th scope="col" className="align-center">
                 Loan Amount
               </th>
-              <th scope="col">Loan Date</th>
-              <th scope="col" className="align-end">
+              <th scope="col" className="align-center">
+                Loan Date
+              </th>
+              <th scope="col" className="align-center">
                 Default
               </th>
-              <th scope="col" className="align-end">
+              <th scope="col" className="align-center">
                 Today
               </th>
-              <th scope="col">Last Paid Date</th>
-              <th scope="col">Status</th>
-              <th scope="col">Save State</th>
+              <th scope="col" className="align-center">
+                Last Paid Date
+              </th>
+              <th scope="col" className="align-center">
+                Status
+              </th>
+              <th scope="col" className="align-center">
+                Save State
+              </th>
             </tr>
           </thead>
           <tbody>

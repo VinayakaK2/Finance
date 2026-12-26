@@ -494,6 +494,17 @@ dialog::backdrop {
   text-align: end;
 }
 
+.ledger-table thead th.align-center,
+.ledger-table tbody td.align-center {
+  text-align: center;
+}
+
+@media (min-width: 640px) {
+  .ledger-table.table-fixed-cols {
+    table-layout: fixed;
+  }
+}
+
 .ledger-table tbody tr {
   background: var(--color-bg-surface);
   transition: background-color 0.14s ease;

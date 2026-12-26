@@ -153,14 +153,26 @@ export default function SettingsPage() {
           {usersQuery.isError ? (
             <ErrorBanner message={getUserFriendlyErrorMessage(usersQuery.error)} />
           ) : usersQuery.data ? (
-            <LedgerTableShell caption="User accounts">
+            <LedgerTableShell
+              caption="User accounts"
+              tableClassName="table-fixed-cols"
+              colgroup={
+                <colgroup>
+                  <col style={{ width: "22%" }} />
+                  <col style={{ width: "32%" }} />
+                  <col style={{ width: "16%" }} />
+                  <col style={{ width: "15%" }} />
+                  <col style={{ width: "15%" }} />
+                </colgroup>
+              }
+            >
               <thead>
                 <tr>
                   <th scope="col">Name</th>
                   <th scope="col">Username / Email</th>
-                  <th scope="col">Role</th>
-                  <th scope="col">Status</th>
-                  <th scope="col">Action</th>
+                  <th scope="col" className="align-center">Role</th>
+                  <th scope="col" className="align-center">Status</th>
+                  <th scope="col" className="align-center">Action</th>
                 </tr>
               </thead>
               <tbody>
@@ -171,17 +183,17 @@ export default function SettingsPage() {
                       {u.username}
                       {u.email ? ` · ${u.email}` : ""}
                     </td>
-                    <td>
+                    <td className="align-center">
                       <Badge tone={u.role === "OWNER" ? "done" : "neutral"}>
                         {u.role === "OWNER" ? "Owner" : "Operator"}
                       </Badge>
                     </td>
-                    <td>
+                    <td className="align-center">
                       <Badge tone={u.is_active ? "ok" : "err"}>
                         {u.is_active ? "Active" : "Inactive"}
                       </Badge>
                     </td>
-                    <td>
+                    <td className="align-center">
                       {u.id !== user?.id ? (
                         <button
                           type="button"

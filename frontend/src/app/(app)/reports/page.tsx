@@ -342,6 +342,8 @@ export default function ReportsPage() {
         <LedgerTableShell
           caption={REPORT_TABS.find((t) => t.id === activeTab)?.label ?? "Report"}
           busy={reportQuery.isFetching}
+          tableClassName="table-fixed-cols"
+          colgroup={getReportColgroup(activeTab)}
           footer={
             data ? (
               <TablePagination
@@ -453,29 +455,107 @@ function ReportTotalsStrip({ type, totals }: { type: ReportType; totals: AnyRow 
   );
 }
 
+function getReportColgroup(type: ReportType): React.ReactNode {
+  if (type === "daily-collection") {
+    return (
+      <colgroup>
+        <col style={{ width: "20%" }} />
+        <col style={{ width: "14%" }} />
+        <col style={{ width: "14%" }} />
+        <col style={{ width: "14%" }} />
+        <col style={{ width: "14%" }} />
+        <col style={{ width: "24%" }} />
+      </colgroup>
+    );
+  }
+  if (type === "monthly-collection") {
+    return (
+      <colgroup>
+        <col style={{ width: "18%" }} />
+        <col style={{ width: "10%" }} />
+        <col style={{ width: "11%" }} />
+        <col style={{ width: "20%" }} />
+        <col style={{ width: "21%" }} />
+        <col style={{ width: "20%" }} />
+      </colgroup>
+    );
+  }
+  if (type === "active-outstanding") {
+    return (
+      <colgroup>
+        <col style={{ width: "24%" }} />
+        <col style={{ width: "13%" }} />
+        <col style={{ width: "13%" }} />
+        <col style={{ width: "11%" }} />
+        <col style={{ width: "13%" }} />
+        <col style={{ width: "14%" }} />
+        <col style={{ width: "12%" }} />
+      </colgroup>
+    );
+  }
+  if (type === "completed-loans" || type === "reconciliation") {
+    return (
+      <colgroup>
+        <col style={{ width: "12%" }} />
+        <col style={{ width: "19%" }} />
+        <col style={{ width: "12%" }} />
+        <col style={{ width: "13%" }} />
+        <col style={{ width: "13%" }} />
+        <col style={{ width: "16%" }} />
+        <col style={{ width: "15%" }} />
+      </colgroup>
+    );
+  }
+  if (type === "not-paid-history") {
+    return (
+      <colgroup>
+        <col style={{ width: "14%" }} />
+        <col style={{ width: "22%" }} />
+        <col style={{ width: "15%" }} />
+        <col style={{ width: "14%" }} />
+        <col style={{ width: "20%" }} />
+        <col style={{ width: "15%" }} />
+      </colgroup>
+    );
+  }
+  // loan-wise
+  return (
+    <colgroup>
+      <col style={{ width: "22%" }} />
+      <col style={{ width: "11%" }} />
+      <col style={{ width: "12%" }} />
+      <col style={{ width: "12%" }} />
+      <col style={{ width: "13%" }} />
+      <col style={{ width: "10%" }} />
+      <col style={{ width: "12%" }} />
+      <col style={{ width: "8%" }} />
+    </colgroup>
+  );
+}
+
 function ReportTableContent({ type, rows }: { type: ReportType; rows: AnyRow[] }) {
   if (type === "daily-collection") {
     return (
       <>
         <thead>
           <tr>
-            <th scope="col">Date (IST)</th>
-            <th scope="col" className="align-end">Paid Count</th>
-            <th scope="col" className="align-end">Not Paid</th>
-            <th scope="col" className="align-end">Custom</th>
-            <th scope="col" className="align-end">Backdated</th>
-            <th scope="col" className="align-end">Total Cash Collected</th>
+            <th scope="col" className="align-center">Date (IST)</th>
+            <th scope="col" className="align-center">Paid Count</th>
+            <th scope="col" className="align-center">Not Paid</th>
+            <th scope="col" className="align-center">Custom</th>
+            <th scope="col" className="align-center">Backdated</th>
+            <th scope="col" className="align-center">Total Cash Collected</th>
           </tr>
         </thead>
         <tbody>
           {rows.map((r, i) => (
             <tr key={`${String(r.collection_date)}-${i}`}>
-              <td className="num font-medium">{formatDateIst(String(r.collection_date ?? ""))}</td>
-              <td className="align-end num">{String(r.paid_count ?? 0)}</td>
-              <td className="align-end num">{String(r.not_paid_count ?? 0)}</td>
-              <td className="align-end num">{String(r.custom_count ?? 0)}</td>
-              <td className="align-end num">{String(r.backdated_count ?? 0)}</td>
-              <td className="align-end font-semibold text-[var(--color-ok-text)]">
+              <td className="num align-center whitespace-nowrap font-medium">{formatDateIst(String(r.collection_date ?? ""))}</td>
+              <td className="align-center num">{String(r.paid_count ?? 0)}</td>
+              <td className="align-center num">{String(r.not_paid_count ?? 0)}</td>
+              <td className="align-center num">{String(r.custom_count ?? 0)}</td>
+              <td className="align-center num">{String(r.backdated_count ?? 0)}</td>
+              <td className="align-center whitespace-nowrap font-semibold text-[var(--color-ok-text)]">
                 <InrAmount value={String(r.recorded_cash_total ?? "0")} />
               </td>
             </tr>
@@ -490,27 +570,27 @@ function ReportTableContent({ type, rows }: { type: ReportType; rows: AnyRow[] }
       <>
         <thead>
           <tr>
-            <th scope="col">Month</th>
-            <th scope="col" className="align-end">Paid</th>
-            <th scope="col" className="align-end">Not Paid</th>
-            <th scope="col" className="align-end">Cash Recorded</th>
-            <th scope="col" className="align-end">Completion Adj. (Non-cash)</th>
-            <th scope="col" className="align-end">Accounted Total</th>
+            <th scope="col" className="align-center">Month</th>
+            <th scope="col" className="align-center">Paid</th>
+            <th scope="col" className="align-center">Not Paid</th>
+            <th scope="col" className="align-center">Cash Recorded</th>
+            <th scope="col" className="align-center">Completion Adj. (Non-cash)</th>
+            <th scope="col" className="align-center">Accounted Total</th>
           </tr>
         </thead>
         <tbody>
           {rows.map((r, i) => (
             <tr key={`${String(r.month)}-${i}`}>
-              <td className="num font-medium">{formatMonthLabel(String(r.month ?? ""))}</td>
-              <td className="align-end num">{String(r.paid_count ?? 0)}</td>
-              <td className="align-end num">{String(r.not_paid_count ?? 0)}</td>
-              <td className="align-end font-semibold text-[var(--color-ok-text)]">
+              <td className="num align-center whitespace-nowrap font-medium">{formatMonthLabel(String(r.month ?? ""))}</td>
+              <td className="align-center num">{String(r.paid_count ?? 0)}</td>
+              <td className="align-center num">{String(r.not_paid_count ?? 0)}</td>
+              <td className="align-center whitespace-nowrap font-semibold text-[var(--color-ok-text)]">
                 <InrAmount value={String(r.recorded_cash_total ?? "0")} />
               </td>
-              <td className="align-end text-[var(--color-done-text)]">
+              <td className="align-center whitespace-nowrap text-[var(--color-done-text)]">
                 <InrAmount value={String(r.completion_adjustment_total ?? "0")} />
               </td>
-              <td className="align-end font-semibold">
+              <td className="align-center whitespace-nowrap font-semibold">
                 <InrAmount value={String(r.accounted_total ?? "0")} />
               </td>
             </tr>
@@ -525,19 +605,19 @@ function ReportTableContent({ type, rows }: { type: ReportType; rows: AnyRow[] }
       <>
         <thead>
           <tr>
-            <th scope="col" className="">Borrower</th>
-            <th scope="col" className="align-end">Loan Amt</th>
-            <th scope="col">Loan Date</th>
-            <th scope="col" className="align-end">Default</th>
-            <th scope="col" className="align-end">Recorded</th>
-            <th scope="col" className="align-end">Remaining</th>
-            <th scope="col" className="align-end">Coll. %</th>
+            <th scope="col">Borrower</th>
+            <th scope="col" className="align-center">Loan Amt</th>
+            <th scope="col" className="align-center">Loan Date</th>
+            <th scope="col" className="align-center">Default</th>
+            <th scope="col" className="align-center">Recorded</th>
+            <th scope="col" className="align-center">Remaining</th>
+            <th scope="col" className="align-center">Coll. %</th>
           </tr>
         </thead>
         <tbody>
           {rows.map((r, i) => (
             <tr key={`${String(r.loan_id)}-${i}`}>
-              <th scope="row" className="">
+              <th scope="row" className="min-w-0">
                 <Link href={`/loans/${r.loan_id}`} className="hover:underline">
                   <KannadaName
                     nameKn={String(r.name_kn ?? "")}
@@ -546,12 +626,12 @@ function ReportTableContent({ type, rows }: { type: ReportType; rows: AnyRow[] }
                   />
                 </Link>
               </th>
-              <td className="align-end"><InrAmount value={String(r.loan_amount ?? "0")} /></td>
-              <td className="num text-xs">{formatDateIst(String(r.loan_date ?? ""))}</td>
-              <td className="align-end text-xs"><InrAmount value={String(r.default_daily_amount ?? "0")} /></td>
-              <td className="align-end text-[var(--color-ok-text)]"><InrAmount value={String(r.recorded_collected ?? "0")} /></td>
-              <td className="align-end font-semibold"><InrAmount value={String(r.remaining ?? "0")} /></td>
-              <td className="align-end"><PctText value={String(r.collection_pct ?? "0")} /></td>
+              <td className="align-center whitespace-nowrap"><InrAmount value={String(r.loan_amount ?? "0")} /></td>
+              <td className="num align-center whitespace-nowrap text-xs">{formatDateIst(String(r.loan_date ?? ""))}</td>
+              <td className="align-center whitespace-nowrap text-xs"><InrAmount value={String(r.default_daily_amount ?? "0")} /></td>
+              <td className="align-center whitespace-nowrap text-[var(--color-ok-text)]"><InrAmount value={String(r.recorded_collected ?? "0")} /></td>
+              <td className="align-center whitespace-nowrap font-semibold"><InrAmount value={String(r.remaining ?? "0")} /></td>
+              <td className="align-center whitespace-nowrap"><PctText value={String(r.collection_pct ?? "0")} /></td>
             </tr>
           ))}
         </tbody>
@@ -564,20 +644,20 @@ function ReportTableContent({ type, rows }: { type: ReportType; rows: AnyRow[] }
       <>
         <thead>
           <tr>
-            <th scope="col">Closure Date</th>
-            <th scope="col" className="">Borrower</th>
-            <th scope="col" className="align-end">Target</th>
-            <th scope="col" className="align-end">Recorded Cash</th>
-            <th scope="col" className="align-end">Adj. (Non-cash)</th>
+            <th scope="col" className="align-center">Closure Date</th>
+            <th scope="col">Borrower</th>
+            <th scope="col" className="align-center">Target</th>
+            <th scope="col" className="align-center">Recorded Cash</th>
+            <th scope="col" className="align-center">Adj. (Non-cash)</th>
             <th scope="col">Reason</th>
-            <th scope="col">Confirmed By</th>
+            <th scope="col" className="align-center">Confirmed By</th>
           </tr>
         </thead>
         <tbody>
           {rows.map((r, i) => (
             <tr key={`${String(r.loan_id)}-${String(r.adjustment_id ?? i)}`}>
-              <td className="num text-xs">{formatDateIst(String(r.closure_date ?? ""))}</td>
-              <th scope="row" className="">
+              <td className="num align-center whitespace-nowrap text-xs">{formatDateIst(String(r.closure_date ?? ""))}</td>
+              <th scope="row" className="min-w-0">
                 <Link href={`/loans/${r.loan_id}`} className="hover:underline">
                   <KannadaName
                     nameKn={String(r.name_kn ?? "")}
@@ -586,19 +666,19 @@ function ReportTableContent({ type, rows }: { type: ReportType; rows: AnyRow[] }
                   />
                 </Link>
               </th>
-              <td className="align-end"><InrAmount value={String(r.repayment_target ?? "0")} /></td>
-              <td className="align-end text-[var(--color-ok-text)]">
+              <td className="align-center whitespace-nowrap"><InrAmount value={String(r.repayment_target ?? "0")} /></td>
+              <td className="align-center whitespace-nowrap text-[var(--color-ok-text)]">
                 <InrAmount value={String(r.recorded_collected ?? "0")} />
               </td>
-              <td className="align-end font-semibold text-[var(--color-done-text)]">
+              <td className="align-center whitespace-nowrap font-semibold text-[var(--color-done-text)]">
                 <InrAmount
                   value={String(r.completion_adjustment ?? r.adjustment_amount ?? "0")}
                 />
               </td>
-              <td className="max-w-[200px] text-xs text-[var(--color-text-secondary)]">
+              <td className="text-xs text-[var(--color-text-secondary)]">
                 {String(r.reason ?? "—")}
               </td>
-              <td className="text-xs text-[var(--color-text-secondary)]">
+              <td className="align-center text-xs text-[var(--color-text-secondary)]">
                 <div>{String(r.confirmed_by_name ?? "")}</div>
                 <div className="num text-[11px] text-[var(--color-text-muted)]">
                   {formatDateTimeIst(r.confirmed_at ? String(r.confirmed_at) : null, { omitZone: true })}
@@ -616,21 +696,21 @@ function ReportTableContent({ type, rows }: { type: ReportType; rows: AnyRow[] }
       <>
         <thead>
           <tr>
-            <th scope="col">Date (IST)</th>
-            <th scope="col" className="">Borrower</th>
-            <th scope="col" className="align-end">Default Missed</th>
-            <th scope="col">Source</th>
+            <th scope="col" className="align-center">Date (IST)</th>
+            <th scope="col">Borrower</th>
+            <th scope="col" className="align-center">Default Missed</th>
+            <th scope="col" className="align-center">Source</th>
             <th scope="col">Reason</th>
-            <th scope="col">Entered By</th>
+            <th scope="col" className="align-center">Entered By</th>
           </tr>
         </thead>
         <tbody>
           {rows.map((r, i) => (
             <tr key={`${String(r.entry_id)}-${i}`}>
-              <td className="num text-xs font-medium">
+              <td className="num align-center whitespace-nowrap text-xs font-medium">
                 {formatDateIst(String(r.collection_date ?? ""))}
               </td>
-              <th scope="row" className="">
+              <th scope="row" className="min-w-0">
                 <Link href={`/loans/${r.loan_id}`} className="hover:underline">
                   <KannadaName
                     nameKn={String(r.name_kn ?? "")}
@@ -639,10 +719,10 @@ function ReportTableContent({ type, rows }: { type: ReportType; rows: AnyRow[] }
                   />
                 </Link>
               </th>
-              <td className="align-end text-[var(--color-warn-text)] font-medium">
+              <td className="align-center whitespace-nowrap text-[var(--color-warn-text)] font-medium">
                 <InrAmount value={String(r.default_amount_snapshot ?? "0")} />
               </td>
-              <td>
+              <td className="align-center">
                 {r.is_backdated ? (
                   <BackdatedBadge />
                 ) : (
@@ -654,7 +734,7 @@ function ReportTableContent({ type, rows }: { type: ReportType; rows: AnyRow[] }
               <td className="text-xs text-[var(--color-text-secondary)]">
                 {r.reason ? String(r.reason) : "—"}
               </td>
-              <td className="text-xs text-[var(--color-text-secondary)]">
+              <td className="align-center text-xs text-[var(--color-text-secondary)]">
                 {String(r.created_by_name ?? "")}
               </td>
             </tr>
@@ -669,20 +749,20 @@ function ReportTableContent({ type, rows }: { type: ReportType; rows: AnyRow[] }
     <>
       <thead>
         <tr>
-          <th scope="col" className="">Borrower</th>
-          <th scope="col">Status</th>
-          <th scope="col" className="align-end">Target</th>
-          <th scope="col" className="align-end">Disbursed</th>
-          <th scope="col" className="align-end">Recorded Cash</th>
-          <th scope="col" className="align-end">Adj.</th>
-          <th scope="col" className="align-end">Remaining</th>
-          <th scope="col" className="align-end">Coll. %</th>
+          <th scope="col">Borrower</th>
+          <th scope="col" className="align-center">Status</th>
+          <th scope="col" className="align-center">Target</th>
+          <th scope="col" className="align-center">Disbursed</th>
+          <th scope="col" className="align-center">Recorded Cash</th>
+          <th scope="col" className="align-center">Adj.</th>
+          <th scope="col" className="align-center">Remaining</th>
+          <th scope="col" className="align-center">Coll. %</th>
         </tr>
       </thead>
       <tbody>
         {rows.map((r, i) => (
           <tr key={`${String(r.loan_id)}-${i}`}>
-            <th scope="row" className="">
+            <th scope="row" className="min-w-0">
               <Link href={`/loans/${r.loan_id}`} className="hover:underline">
                 <KannadaName
                   nameKn={String(r.name_kn ?? "")}
@@ -691,23 +771,23 @@ function ReportTableContent({ type, rows }: { type: ReportType; rows: AnyRow[] }
                 />
               </Link>
             </th>
-            <td>
+            <td className="align-center">
               <LoanStatusBadge
                 status={r.status === "COMPLETED" ? "COMPLETED" : "ACTIVE"}
               />
             </td>
-            <td className="align-end"><InrAmount value={String(r.repayment_target ?? "0")} /></td>
-            <td className="align-end text-xs"><InrAmount value={String(r.disbursed_amount ?? "0")} /></td>
-            <td className="align-end text-[var(--color-ok-text)]">
+            <td className="align-center whitespace-nowrap"><InrAmount value={String(r.repayment_target ?? "0")} /></td>
+            <td className="align-center whitespace-nowrap text-xs"><InrAmount value={String(r.disbursed_amount ?? "0")} /></td>
+            <td className="align-center whitespace-nowrap text-[var(--color-ok-text)]">
               <InrAmount value={String(r.recorded_collected ?? "0")} />
             </td>
-            <td className="align-end text-[var(--color-done-text)]">
+            <td className="align-center whitespace-nowrap text-[var(--color-done-text)]">
               <InrAmount value={String(r.completion_adjustment ?? "0")} />
             </td>
-            <td className="align-end font-semibold">
+            <td className="align-center whitespace-nowrap font-semibold">
               <InrAmount value={String(r.remaining ?? "0")} />
             </td>
-            <td className="align-end">
+            <td className="align-center whitespace-nowrap">
               <span className="num">{formatPct(String(r.collection_pct ?? "0"))}</span>
             </td>
           </tr>

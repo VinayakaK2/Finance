@@ -319,6 +319,19 @@ export default function LedgerPage() {
         <LedgerTableShell
           caption="Unified chronological ledger"
           busy={ledgerQuery.isFetching}
+          tableClassName="table-fixed-cols"
+          colgroup={
+            <colgroup>
+              <col style={{ width: "10%" }} />
+              <col style={{ width: "18%" }} />
+              <col style={{ width: "14%" }} />
+              <col style={{ width: "15%" }} />
+              <col style={{ width: "10%" }} />
+              <col style={{ width: "11%" }} />
+              <col style={{ width: "13%" }} />
+              <col style={{ width: "9%" }} />
+            </colgroup>
+          }
           footer={
             <TablePagination
               page={data.page}
@@ -336,16 +349,14 @@ export default function LedgerPage() {
         >
           <thead>
             <tr>
-              <th scope="col">Eff. Date</th>
-              <th scope="col">Recorded At (IST)</th>
+              <th scope="col" className="align-center">Eff. Date</th>
+              <th scope="col" className="align-center">Recorded At (IST)</th>
               <th scope="col">Borrower</th>
-              <th scope="col">Type</th>
-              <th scope="col" className="align-end">
-                Amount
-              </th>
-              <th scope="col">Loan Ref</th>
+              <th scope="col" className="align-center">Type</th>
+              <th scope="col" className="align-center">Amount</th>
+              <th scope="col" className="align-center">Loan Ref</th>
               <th scope="col">Note / Reason</th>
-              <th scope="col">By</th>
+              <th scope="col" className="align-center">By</th>
             </tr>
           </thead>
           <tbody>
@@ -354,10 +365,10 @@ export default function LedgerPage() {
                 key={item.row_key}
                 className={item.is_superseded ? "row-superseded" : ""}
               >
-                <td data-label="Eff:" className="num whitespace-nowrap text-xs font-medium">
+                <td data-label="Eff:" className="num align-center whitespace-nowrap text-xs font-medium">
                   {formatDateIst(item.business_date)}
                 </td>
-                <td data-label="At:" className="num whitespace-nowrap text-xs text-[var(--color-text-secondary)]">
+                <td data-label="At:" className="num align-center whitespace-nowrap text-xs text-[var(--color-text-secondary)]">
                   {formatDateTimeIst(item.occurred_at, { omitZone: true })}
                 </td>
                 <th scope="row">
@@ -371,9 +382,9 @@ export default function LedgerPage() {
                     />
                   </Link>
                 </th>
-                <td>{renderTypeBadge(item)}</td>
+                <td className="align-center">{renderTypeBadge(item)}</td>
                 <td
-                  className={`align-end font-semibold ${
+                  className={`align-center whitespace-nowrap font-semibold ${
                     item.is_superseded
                       ? "line-through"
                       : item.event_type === "COMPLETION_ADJUSTMENT"
@@ -385,7 +396,7 @@ export default function LedgerPage() {
                 >
                   <InrAmount value={item.amount} />
                 </td>
-                <td className="num text-xs text-[var(--color-text-secondary)]">
+                <td className="num align-center whitespace-nowrap text-xs text-[var(--color-text-secondary)]">
                   <Link
                     href={`/loans/${item.loan_id}`}
                     className="text-[var(--color-accent-blue)] hover:underline"
@@ -393,10 +404,10 @@ export default function LedgerPage() {
                     {item.loan_code}
                   </Link>
                 </td>
-                <td className="max-w-[200px] text-xs text-[var(--color-text-secondary)]">
+                <td className="text-xs text-[var(--color-text-secondary)]">
                   {item.reason || "—"}
                 </td>
-                <td className="whitespace-nowrap text-xs text-[var(--color-text-secondary)]">
+                <td className="align-center whitespace-nowrap text-xs text-[var(--color-text-secondary)]">
                   {item.actor_name}
                 </td>
               </tr>

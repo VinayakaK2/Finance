@@ -181,11 +181,11 @@ export default function AllLoansPage() {
             activeSortBy={sortBy}
             activeSortDir={sortDir}
             onSort={handleSort}
-            align="end"
+            align="center"
           />
         ),
         cell: (info) => (
-          <td className="align-end font-semibold text-[var(--color-text-primary)]">
+          <td className="align-center font-semibold whitespace-nowrap text-[var(--color-text-primary)]">
             <InrAmount value={info.getValue()} />
           </td>
         ),
@@ -199,10 +199,11 @@ export default function AllLoansPage() {
             activeSortBy={sortBy}
             activeSortDir={sortDir}
             onSort={handleSort}
+            align="center"
           />
         ),
         cell: (info) => (
-          <td className="num whitespace-nowrap text-xs text-[var(--color-text-secondary)]">
+          <td className="num align-center whitespace-nowrap text-xs text-[var(--color-text-secondary)]">
             {formatDateIst(info.getValue())}
           </td>
         ),
@@ -210,12 +211,12 @@ export default function AllLoansPage() {
       columnHelper.accessor("default_daily_amount", {
         id: "default_daily_amount",
         header: () => (
-          <th scope="col" className="align-end">
+          <th scope="col" className="align-center">
             Default
           </th>
         ),
         cell: (info) => (
-          <td className="align-end text-xs text-[var(--color-text-muted)]">
+          <td className="align-center whitespace-nowrap text-xs text-[var(--color-text-muted)]">
             <InrAmount value={info.getValue()} />
           </td>
         ),
@@ -229,11 +230,11 @@ export default function AllLoansPage() {
             activeSortBy={sortBy}
             activeSortDir={sortDir}
             onSort={handleSort}
-            align="end"
+            align="center"
           />
         ),
         cell: (info) => (
-          <td className="align-end font-medium text-[var(--color-ok-text)]">
+          <td className="align-center whitespace-nowrap font-medium text-[var(--color-ok-text)]">
             <InrAmount value={info.getValue()} />
           </td>
         ),
@@ -241,7 +242,7 @@ export default function AllLoansPage() {
       columnHelper.accessor("completion_adjustment", {
         id: "completion_adjustment",
         header: () => (
-          <th scope="col" className="align-end">
+          <th scope="col" className="align-center">
             Adj.
           </th>
         ),
@@ -249,7 +250,7 @@ export default function AllLoansPage() {
           const val = info.getValue();
           const paise = parseMoneyToPaise(val) ?? 0n;
           return (
-            <td className="align-end text-[var(--color-done-text)]">
+            <td className="align-center whitespace-nowrap text-[var(--color-done-text)]">
               <InrAmount value={paise > 0n ? val : null} />
             </td>
           );
@@ -264,11 +265,11 @@ export default function AllLoansPage() {
             activeSortBy={sortBy}
             activeSortDir={sortDir}
             onSort={handleSort}
-            align="end"
+            align="center"
           />
         ),
         cell: (info) => (
-          <td className="align-end font-semibold text-[var(--color-text-primary)]">
+          <td className="align-center whitespace-nowrap font-semibold text-[var(--color-text-primary)]">
             <InrAmount value={info.getValue()} />
           </td>
         ),
@@ -276,21 +277,25 @@ export default function AllLoansPage() {
       columnHelper.accessor("collection_pct", {
         id: "collection_pct",
         header: () => (
-          <th scope="col" className="align-end">
+          <th scope="col" className="align-center">
             Coll. %
           </th>
         ),
         cell: (info) => (
-          <td className="align-end text-sm text-[var(--color-text-secondary)]">
+          <td className="align-center whitespace-nowrap text-sm text-[var(--color-text-secondary)]">
             <PctText value={info.getValue()} />
           </td>
         ),
       }),
       columnHelper.accessor("status", {
         id: "status",
-        header: () => <th scope="col">Status</th>,
+        header: () => (
+          <th scope="col" className="align-center">
+            Status
+          </th>
+        ),
         cell: (info) => (
-          <td>
+          <td className="align-center">
             <LoanStatusBadge status={info.getValue()} />
           </td>
         ),
@@ -466,6 +471,20 @@ export default function AllLoansPage() {
         <LedgerTableShell
           caption="All Loans register"
           busy={loansQuery.isFetching}
+          tableClassName="table-fixed-cols"
+          colgroup={
+            <colgroup>
+              <col style={{ width: "20%" }} />
+              <col style={{ width: "11%" }} />
+              <col style={{ width: "11%" }} />
+              <col style={{ width: "9%" }} />
+              <col style={{ width: "11%" }} />
+              <col style={{ width: "8%" }} />
+              <col style={{ width: "11%" }} />
+              <col style={{ width: "8%" }} />
+              <col style={{ width: "11%" }} />
+            </colgroup>
+          }
           footer={
             <TablePagination
               page={loansQuery.data?.page ?? page}

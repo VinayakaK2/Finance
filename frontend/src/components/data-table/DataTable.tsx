@@ -11,7 +11,7 @@ export interface SortableHeaderProps {
   activeSortBy?: string;
   activeSortDir?: "asc" | "desc";
   onSort: (key: string) => void;
-  align?: "start" | "end";
+  align?: "start" | "center" | "end";
   sticky?: boolean;
   className?: string;
 }
@@ -39,6 +39,7 @@ export function SortableHeader({
       className={cn(
         "has-sort-btn",
         align === "end" && "align-end",
+        align === "center" && "align-center",
         className
       )}
     >
@@ -46,8 +47,12 @@ export function SortableHeader({
         type="button"
         onClick={() => onSort(sortKey)}
         className={cn(
-          "flex h-full min-h-[38px] w-full items-center gap-1 px-2.5 py-2 text-[0.67rem] font-bold uppercase tracking-[0.04em] leading-tight text-[#475569] transition-colors hover:bg-[#e2e8f0]/55 hover:text-[#0f172a] cursor-pointer",
-          align === "end" ? "justify-end text-right" : "justify-start text-left"
+          "flex h-full min-h-[38px] w-full items-center gap-1 px-2 py-2 text-[0.67rem] font-bold uppercase tracking-[0.04em] leading-tight text-[#475569] transition-colors hover:bg-[#e2e8f0]/55 hover:text-[#0f172a] cursor-pointer",
+          align === "end"
+            ? "justify-end text-right"
+            : align === "center"
+              ? "justify-center text-center"
+              : "justify-start text-left"
         )}
       >
         <span>{label}</span>
@@ -64,6 +69,8 @@ export function SortableHeader({
 export function LedgerTableShell({
   caption,
   busy = false,
+  tableClassName,
+  colgroup,
   children,
   footer,
 }: {
@@ -71,6 +78,8 @@ export function LedgerTableShell({
   mobileHint?: string;
   minWidth?: string;
   busy?: boolean;
+  tableClassName?: string;
+  colgroup?: React.ReactNode;
   children: React.ReactNode;
   footer?: React.ReactNode;
 }) {
@@ -84,10 +93,11 @@ export function LedgerTableShell({
         aria-busy={busy || undefined}
         className={cn("ledger-table-wrapper", busy && "opacity-70 transition-opacity")}
       >
-        <table className="ledger-table">
+        <table className={cn("ledger-table", tableClassName)}>
           <caption id={captionId} className="visually-hidden">
             {caption}
           </caption>
+          {colgroup}
           {children}
         </table>
       </div>

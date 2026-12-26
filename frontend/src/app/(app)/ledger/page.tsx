@@ -318,7 +318,6 @@ export default function LedgerPage() {
       ) : (
         <LedgerTableShell
           caption="Unified chronological ledger"
-          minWidth="920px"
           busy={ledgerQuery.isFetching}
           footer={
             <TablePagination
@@ -339,9 +338,7 @@ export default function LedgerPage() {
             <tr>
               <th scope="col">Eff. Date</th>
               <th scope="col">Recorded At (IST)</th>
-              <th scope="col" className="sticky-col min-w-[160px]">
-                Borrower
-              </th>
+              <th scope="col">Borrower</th>
               <th scope="col">Type</th>
               <th scope="col" className="align-end">
                 Amount
@@ -357,13 +354,13 @@ export default function LedgerPage() {
                 key={item.row_key}
                 className={item.is_superseded ? "row-superseded" : ""}
               >
-                <td className="num whitespace-nowrap text-xs font-medium">
+                <td data-label="Eff:" className="num whitespace-nowrap text-xs font-medium">
                   {formatDateIst(item.business_date)}
                 </td>
-                <td className="num whitespace-nowrap text-xs text-[var(--color-text-secondary)]">
+                <td data-label="At:" className="num whitespace-nowrap text-xs text-[var(--color-text-secondary)]">
                   {formatDateTimeIst(item.occurred_at, { omitZone: true })}
                 </td>
-                <th scope="row" className="sticky-col">
+                <th scope="row">
                   <Link
                     href={`/loans/${item.loan_id}`}
                     className="hover:underline focus-visible:underline"

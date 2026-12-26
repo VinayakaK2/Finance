@@ -153,7 +153,7 @@ export default function SettingsPage() {
           {usersQuery.isError ? (
             <ErrorBanner message={getUserFriendlyErrorMessage(usersQuery.error)} />
           ) : usersQuery.data ? (
-            <LedgerTableShell caption="User accounts" minWidth="560px">
+            <LedgerTableShell caption="User accounts">
               <thead>
                 <tr>
                   <th scope="col">Name</th>

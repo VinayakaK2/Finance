@@ -57,6 +57,11 @@ export function Dialog({
     } else if (el.open) {
       el.close();
     }
+    return () => {
+      if (el.open) {
+        el.close();
+      }
+    };
   }, [open]);
 
   const handleCancel = (event: React.SyntheticEvent<HTMLDialogElement, Event>) => {

@@ -131,15 +131,13 @@ export default function AllLoansPage() {
             activeSortBy={sortBy}
             activeSortDir={sortDir}
             onSort={handleSort}
-            sticky
-            className="min-w-[176px] sm:min-w-[264px]"
           />
         ),
         cell: (info) => {
           const loan = info.row.original;
           const dupCount = personLoanCount.get(loan.person.id) ?? 1;
           return (
-            <th scope="row" className="sticky-col min-w-[176px] sm:min-w-[264px]">
+            <th scope="row" className="min-w-0">
               <div className="flex items-center justify-between gap-2">
                 <Link
                   href={`/loans/${loan.id}`}
@@ -467,7 +465,6 @@ export default function AllLoansPage() {
       ) : (
         <LedgerTableShell
           caption="All Loans register"
-          minWidth="920px"
           busy={loansQuery.isFetching}
           footer={
             <TablePagination

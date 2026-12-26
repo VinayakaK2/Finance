@@ -269,13 +269,13 @@ function AppContextProvider({ children }: { children: React.ReactNode }) {
       {/* Transient success toasts */}
       {toasts.length > 0 ? (
         <div
-          className="fixed bottom-5 right-5 z-[60] flex max-w-sm flex-col gap-2.5"
+          className="pointer-events-none fixed bottom-5 right-5 z-[60] flex max-w-sm flex-col gap-2.5"
           aria-live="off"
         >
           {toasts.map((toast) => (
             <div
               key={toast.id}
-              className="animate-toast-in flex items-center gap-2.5 rounded-xl border border-[#1e293b] bg-[#0f172a] px-4 py-3 text-sm font-medium text-white shadow-[var(--shadow-modal)]"
+              className="pointer-events-auto animate-toast-in flex items-center gap-2.5 rounded-xl border border-[#1e293b] bg-[#0f172a] px-4 py-3 text-sm font-medium text-white shadow-[var(--shadow-modal)]"
             >
               <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-emerald-500/20 text-emerald-400">
                 <CheckCircle2 className="h-4 w-4" aria-hidden="true" />

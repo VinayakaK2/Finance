@@ -402,7 +402,7 @@ export default function LoanDetailPage() {
                 }
               />
             ) : (
-              <LedgerTableShell caption="Loan collection history" minWidth="800px">
+              <LedgerTableShell caption="Loan collection history">
                 <thead>
                   <tr>
                     <th scope="col">Payment Date</th>
@@ -463,7 +463,7 @@ export default function LoanDetailPage() {
                         <td className="text-xs text-[var(--color-text-secondary)]">
                           {entry.created_by_name}
                           {entry.reason ? (
-                            <p className="mt-0.5 max-w-[180px] truncate text-[11px] text-[var(--color-text-muted)]" title={entry.reason}>
+                            <p className="mt-0.5 text-[11px] leading-snug text-[var(--color-text-muted)]" title={entry.reason}>
                               {entry.reason}
                             </p>
                           ) : null}

@@ -23,7 +23,6 @@ export function SortableHeader({
   activeSortDir,
   onSort,
   align = "start",
-  sticky = false,
   className,
 }: SortableHeaderProps) {
   const isActive = activeSortBy === sortKey;
@@ -40,7 +39,6 @@ export function SortableHeader({
       className={cn(
         "has-sort-btn",
         align === "end" && "align-end",
-        sticky && "sticky-col",
         className
       )}
     >
@@ -48,13 +46,13 @@ export function SortableHeader({
         type="button"
         onClick={() => onSort(sortKey)}
         className={cn(
-          "flex h-full min-h-[42px] w-full items-center gap-1.5 px-3.5 py-2.5 text-[0.7rem] font-bold uppercase tracking-[0.05em] text-[#475569] transition-colors hover:bg-[#e2e8f0]/55 hover:text-[#0f172a] cursor-pointer whitespace-nowrap",
-          align === "end" ? "justify-end" : "justify-start"
+          "flex h-full min-h-[38px] w-full items-center gap-1 px-2.5 py-2 text-[0.67rem] font-bold uppercase tracking-[0.04em] leading-tight text-[#475569] transition-colors hover:bg-[#e2e8f0]/55 hover:text-[#0f172a] cursor-pointer",
+          align === "end" ? "justify-end text-right" : "justify-start text-left"
         )}
       >
         <span>{label}</span>
         <span className="visually-hidden"> (click to sort)</span>
-        <span className="sort-indicator flex-col leading-none" aria-hidden="true">
+        <span className="sort-indicator shrink-0 flex-col leading-none" aria-hidden="true">
           <ChevronUp className="sort-chevron-up -mb-1 h-3 w-3" />
           <ChevronDown className="sort-chevron-down -mt-1 h-3 w-3" />
         </span>
@@ -65,8 +63,6 @@ export function SortableHeader({
 
 export function LedgerTableShell({
   caption,
-  mobileHint = "Scroll table sideways to see all columns →",
-  minWidth = "720px",
   busy = false,
   children,
   footer,
@@ -82,19 +78,13 @@ export function LedgerTableShell({
 
   return (
     <div>
-      {mobileHint ? (
-        <p className="mb-1.5 text-xs text-[var(--color-text-muted)] sm:hidden">
-          {mobileHint}
-        </p>
-      ) : null}
       <div
-        tabIndex={0}
         role="region"
         aria-labelledby={captionId}
         aria-busy={busy || undefined}
         className={cn("ledger-table-wrapper", busy && "opacity-70 transition-opacity")}
       >
-        <table className="ledger-table" style={{ minWidth }}>
+        <table className="ledger-table">
           <caption id={captionId} className="visually-hidden">
             {caption}
           </caption>

@@ -330,7 +330,43 @@
   }
 }
 
-/* Native modal <dialog> scroll containment & @starting-style transitions */
+/* Native modal <dialog> — crisp open-only keyframes (NO allow-discrete/overlay exit traps!) */
+dialog:not([open]) {
+  display: none !important;
+  pointer-events: none !important;
+}
+
+@keyframes ledger-dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.975);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes ledger-drawer-right-in {
+  from {
+    opacity: 0;
+    transform: translateX(28px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes ledger-backdrop-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
 dialog:modal {
   overscroll-behavior: contain;
   margin: auto;
@@ -343,37 +379,11 @@ dialog:modal {
   max-height: 92dvh;
   max-width: min(calc(100vw - 16px), 680px);
   width: 100%;
-  opacity: 0;
-  transition-property: opacity, transform, display, overlay;
-  transition-duration: 0.22s;
-  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
-  transition-behavior: allow-discrete;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  dialog:modal {
-    transform: translateY(10px) scale(0.975);
-  }
-}
-
-dialog:modal[open] {
-  opacity: 1;
 }
 
 @media (prefers-reduced-motion: no-preference) {
   dialog:modal[open] {
-    transform: translateY(0) scale(1);
-  }
-}
-
-@starting-style {
-  dialog:modal[open] {
-    opacity: 0;
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    dialog:modal[open] {
-      transform: translateY(10px) scale(0.975);
-    }
+    animation: ledger-dialog-in 0.2s cubic-bezier(0.22, 1, 0.36, 1) backwards;
   }
 }
 
@@ -398,16 +408,8 @@ dialog:modal.ledger-drawer {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  dialog:modal.ledger-drawer {
-    transform: translateX(28px);
-  }
   dialog:modal.ledger-drawer[open] {
-    transform: translateX(0);
-  }
-  @starting-style {
-    dialog:modal.ledger-drawer[open] {
-      transform: translateX(28px);
-    }
+    animation: ledger-drawer-right-in 0.22s cubic-bezier(0.22, 1, 0.36, 1) backwards;
   }
 }
 
@@ -419,129 +421,41 @@ dialog:modal.ledger-drawer {
 }
 
 dialog::backdrop {
-  background: rgb(11 18 32 / 0);
-  backdrop-filter: blur(0px);
-  overflow: hidden;
-  overscroll-behavior: contain;
-  transition-property: background-color, backdrop-filter, display, overlay;
-  transition-duration: 0.22s;
-  transition-timing-function: ease-out;
-  transition-behavior: allow-discrete;
-}
-
-dialog[open]::backdrop {
   background: rgb(11 18 32 / 0.5);
   backdrop-filter: blur(3px);
-}
-
-@starting-style {
-  dialog[open]::backdrop {
-    background: rgb(11 18 32 / 0);
-    backdrop-filter: blur(0px);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  dialog:modal,
-  dialog::backdrop {
-    transition-duration: 0.08s;
-  }
-}
-
-/* Mobile Navigation Drawer using native <dialog> + CSS scroll snap */
-dialog.nav-drawer {
-  --drawer-width: min(286px, 84dvw, calc(100dvw - 24px));
-  --drawer-backdrop: 0;
-  inset: 0;
-  width: auto;
-  height: auto;
-  max-width: none;
-  max-height: none;
-  margin: 0;
-  padding: 0;
-  background: transparent;
-  border: 0;
-  border-radius: 0;
-  box-shadow: none;
-  overflow: visible;
-  opacity: 1;
-  transform: none;
-}
-
-dialog.nav-drawer::backdrop {
-  background: rgb(11 18 32);
-  opacity: calc(var(--drawer-backdrop) * 0.55);
-  backdrop-filter: blur(2px);
   overflow: hidden;
   overscroll-behavior: contain;
-}
-
-.nav-drawer-scroller {
-  position: relative;
-  display: grid;
-  grid-template-columns: var(--drawer-width) 100%;
-  overflow-x: scroll;
-  overscroll-behavior: none;
-  scrollbar-width: none;
-  scroll-snap-type: x mandatory;
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .nav-drawer-scroller {
-    scroll-behavior: smooth;
+  dialog[open]::backdrop {
+    animation: ledger-backdrop-in 0.18s ease-out backwards;
   }
 }
 
-.nav-drawer-scroller::after {
-  content: "";
-  scroll-snap-align: end;
-  scroll-initial-target: nearest;
-}
-
-.nav-drawer-sheet {
-  display: flex;
-  flex-direction: column;
-  height: 100svh;
-  background: var(--color-sidebar-bg);
-  color: #f8fafc;
-  border-right: 1px solid var(--color-sidebar-border);
-  overflow-y: auto;
-  scroll-snap-align: start;
-  scrollbar-width: none;
-}
-
-@supports (animation-timeline: scroll()) {
-  dialog.nav-drawer {
-    timeline-scope: --nav-drawer-fade;
-    animation: fade-nav-drawer-backdrop linear both;
-    animation-timeline: --nav-drawer-fade;
+/* Mobile / Tablet Navigation Drawer (simple, safe slide-in; unmounted when closed) */
+@keyframes mobile-drawer-slide-in {
+  from {
+    transform: translateX(-100%);
   }
-
-  .nav-drawer-scroller {
-    scroll-timeline: --nav-drawer-fade x;
-  }
-
-  @property --drawer-backdrop {
-    syntax: "<number>";
-    inherits: true;
-    initial-value: 0;
-  }
-
-  @keyframes fade-nav-drawer-backdrop {
-    0% {
-      --drawer-backdrop: 1;
-    }
-    100% {
-      --drawer-backdrop: 0;
-    }
+  to {
+    transform: translateX(0);
   }
 }
 
-/* Crisp Semantic Table Container (strict rows for action/selection screens!) */
+@media (prefers-reduced-motion: no-preference) {
+  .mobile-drawer-backdrop {
+    animation: ledger-backdrop-in 0.18s ease-out backwards;
+  }
+  .mobile-drawer-panel {
+    animation: mobile-drawer-slide-in 0.22s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+}
+
+/* Static Semantic Table Container — zero horizontal sliding, smart space usage */
 .ledger-table-wrapper {
-  overflow: auto;
+  overflow: hidden;
   max-inline-size: 100%;
-  container-type: inline-size;
   background: var(--color-bg-surface);
   border: 1px solid var(--color-border-card);
   border-radius: var(--radius-lg);
@@ -552,24 +466,23 @@ dialog.nav-drawer::backdrop {
   width: 100%;
   border-collapse: separate;
   border-spacing: 0;
-  font-size: 0.875rem;
-  line-height: 1.5;
+  font-size: 0.84rem;
+  line-height: 1.4;
 }
 
 .ledger-table thead th {
-  position: sticky;
-  inset-block-start: 0;
-  z-index: 2;
   background: #f8fafc;
   color: #475569;
-  font-size: 0.7rem;
+  font-size: 0.67rem;
   font-weight: 700;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.04em;
+  line-height: 1.25;
   text-transform: uppercase;
   text-align: start;
   border-bottom: 1px solid var(--color-border-subtle);
-  padding: 12px 14px;
-  white-space: nowrap;
+  padding: 10px 10px;
+  white-space: normal;
+  vertical-align: middle;
 }
 
 .ledger-table thead th.has-sort-btn {
@@ -581,38 +494,22 @@ dialog.nav-drawer::backdrop {
   text-align: end;
 }
 
-.ledger-table thead th.sticky-col {
-  inset-inline-start: 0;
-  z-index: 3;
-  box-shadow: var(--shadow-sticky-edge);
-}
-
-.ledger-table tbody th.sticky-col {
-  position: sticky;
-  inset-inline-start: 0;
-  z-index: 1;
-  background: var(--color-bg-sticky);
-  font-weight: 400;
-  text-align: start;
-  box-shadow: var(--shadow-sticky-edge);
-}
-
 .ledger-table tbody tr {
   background: var(--color-bg-surface);
   transition: background-color 0.14s ease;
 }
 
 .ledger-table tbody tr:hover > td,
-.ledger-table tbody tr:hover > th.sticky-col {
+.ledger-table tbody tr:hover > th {
   background: var(--color-bg-hover);
 }
 
 .ledger-table tbody tr.row-status-saved > td,
-.ledger-table tbody tr.row-status-saved > th.sticky-col {
+.ledger-table tbody tr.row-status-saved > th {
   background: #f0fdf4;
 }
-.ledger-table tbody tr.row-status-saved > th.sticky-col {
-  box-shadow: inset 3px 0 0 #059669, var(--shadow-sticky-edge);
+.ledger-table tbody tr.row-status-saved > :first-child {
+  box-shadow: inset 3px 0 0 #059669;
 }
 @media (prefers-reduced-motion: no-preference) {
   .ledger-table tbody tr.row-status-saved > td {
@@ -621,23 +518,23 @@ dialog.nav-drawer::backdrop {
 }
 
 .ledger-table tbody tr.row-status-failed > td,
-.ledger-table tbody tr.row-status-failed > th.sticky-col {
+.ledger-table tbody tr.row-status-failed > th {
   background: #fef2f2;
 }
-.ledger-table tbody tr.row-status-failed > th.sticky-col {
-  box-shadow: inset 3px 0 0 #dc2626, var(--shadow-sticky-edge);
+.ledger-table tbody tr.row-status-failed > :first-child {
+  box-shadow: inset 3px 0 0 #dc2626;
 }
 
 .ledger-table tbody tr.row-status-not-paid > td,
-.ledger-table tbody tr.row-status-not-paid > th.sticky-col {
+.ledger-table tbody tr.row-status-not-paid > th {
   background: #fffdf2;
 }
-.ledger-table tbody tr.row-status-not-paid > th.sticky-col {
-  box-shadow: inset 3px 0 0 #d97706, var(--shadow-sticky-edge);
+.ledger-table tbody tr.row-status-not-paid > :first-child {
+  box-shadow: inset 3px 0 0 #d97706;
 }
 
 .ledger-table tbody tr.row-superseded > td,
-.ledger-table tbody tr.row-superseded > th.sticky-col {
+.ledger-table tbody tr.row-superseded > th {
   background: #f8fafc;
   color: var(--color-text-disabled);
 }
@@ -645,13 +542,97 @@ dialog.nav-drawer::backdrop {
 .ledger-table tbody th,
 .ledger-table tbody td {
   border-bottom: 1px solid #eef2f6;
-  padding: 11px 14px;
+  padding: 9px 10px;
   vertical-align: middle;
+  font-weight: 400;
+  text-align: start;
 }
 
 .ledger-table tbody tr:last-child > th,
 .ledger-table tbody tr:last-child > td {
   border-bottom: 0;
+}
+
+/* Compact density on tablet / landscape phone so every column fits without sliding */
+@media (max-width: 1080px) {
+  .ledger-table {
+    font-size: 0.78rem;
+  }
+  .ledger-table thead th {
+    font-size: 0.61rem;
+    letter-spacing: 0.03em;
+    padding: 8px 6px;
+  }
+  .ledger-table tbody th,
+  .ledger-table tbody td {
+    padding: 8px 6px;
+  }
+}
+
+/* Ultra-narrow portrait phones (<640px): keep static flat rows with zero horizontal slide */
+@media (max-width: 639px) {
+  .ledger-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .ledger-table,
+  .ledger-table tbody {
+    display: block;
+    width: 100%;
+  }
+  .ledger-table tbody tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 10px;
+    row-gap: 6px;
+    padding: 10px 12px;
+    border-bottom: 1px solid #eef2f6;
+  }
+  .ledger-table tbody tr:last-child {
+    border-bottom: 0;
+  }
+  .ledger-table tbody th,
+  .ledger-table tbody td {
+    display: inline-flex;
+    align-items: center;
+    border-bottom: 0;
+    padding: 0;
+    width: auto;
+    max-width: 100%;
+    text-align: start !important;
+  }
+  .ledger-table tbody th {
+    flex: 1 1 55%;
+    min-width: 0;
+  }
+  .ledger-table tbody td[data-label]::before {
+    content: attr(data-label) " ";
+    font-size: 0.65rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: var(--color-text-muted);
+    margin-right: 4px;
+  }
+  .ledger-table tbody tr.row-status-saved > :first-child,
+  .ledger-table tbody tr.row-status-failed > :first-child,
+  .ledger-table tbody tr.row-status-not-paid > :first-child {
+    box-shadow: none;
+  }
+  .ledger-table tbody tr.row-status-saved {
+    box-shadow: inset 3px 0 0 #059669;
+  }
+  .ledger-table tbody tr.row-status-failed {
+    box-shadow: inset 3px 0 0 #dc2626;
+  }
+  .ledger-table tbody tr.row-status-not-paid {
+    box-shadow: inset 3px 0 0 #d97706;
+  }
 }
 
 /* Sort chevron driven cleanly by th[aria-sort] */

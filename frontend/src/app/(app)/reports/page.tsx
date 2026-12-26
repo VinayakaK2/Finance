@@ -341,7 +341,6 @@ export default function ReportsPage() {
       ) : (
         <LedgerTableShell
           caption={REPORT_TABS.find((t) => t.id === activeTab)?.label ?? "Report"}
-          minWidth="820px"
           busy={reportQuery.isFetching}
           footer={
             data ? (
@@ -526,7 +525,7 @@ function ReportTableContent({ type, rows }: { type: ReportType; rows: AnyRow[] }
       <>
         <thead>
           <tr>
-            <th scope="col" className="sticky-col">Borrower</th>
+            <th scope="col" className="">Borrower</th>
             <th scope="col" className="align-end">Loan Amt</th>
             <th scope="col">Loan Date</th>
             <th scope="col" className="align-end">Default</th>
@@ -538,7 +537,7 @@ function ReportTableContent({ type, rows }: { type: ReportType; rows: AnyRow[] }
         <tbody>
           {rows.map((r, i) => (
             <tr key={`${String(r.loan_id)}-${i}`}>
-              <th scope="row" className="sticky-col">
+              <th scope="row" className="">
                 <Link href={`/loans/${r.loan_id}`} className="hover:underline">
                   <KannadaName
                     nameKn={String(r.name_kn ?? "")}
@@ -566,7 +565,7 @@ function ReportTableContent({ type, rows }: { type: ReportType; rows: AnyRow[] }
         <thead>
           <tr>
             <th scope="col">Closure Date</th>
-            <th scope="col" className="sticky-col">Borrower</th>
+            <th scope="col" className="">Borrower</th>
             <th scope="col" className="align-end">Target</th>
             <th scope="col" className="align-end">Recorded Cash</th>
             <th scope="col" className="align-end">Adj. (Non-cash)</th>
@@ -578,7 +577,7 @@ function ReportTableContent({ type, rows }: { type: ReportType; rows: AnyRow[] }
           {rows.map((r, i) => (
             <tr key={`${String(r.loan_id)}-${String(r.adjustment_id ?? i)}`}>
               <td className="num text-xs">{formatDateIst(String(r.closure_date ?? ""))}</td>
-              <th scope="row" className="sticky-col">
+              <th scope="row" className="">
                 <Link href={`/loans/${r.loan_id}`} className="hover:underline">
                   <KannadaName
                     nameKn={String(r.name_kn ?? "")}
@@ -618,7 +617,7 @@ function ReportTableContent({ type, rows }: { type: ReportType; rows: AnyRow[] }
         <thead>
           <tr>
             <th scope="col">Date (IST)</th>
-            <th scope="col" className="sticky-col">Borrower</th>
+            <th scope="col" className="">Borrower</th>
             <th scope="col" className="align-end">Default Missed</th>
             <th scope="col">Source</th>
             <th scope="col">Reason</th>
@@ -631,7 +630,7 @@ function ReportTableContent({ type, rows }: { type: ReportType; rows: AnyRow[] }
               <td className="num text-xs font-medium">
                 {formatDateIst(String(r.collection_date ?? ""))}
               </td>
-              <th scope="row" className="sticky-col">
+              <th scope="row" className="">
                 <Link href={`/loans/${r.loan_id}`} className="hover:underline">
                   <KannadaName
                     nameKn={String(r.name_kn ?? "")}
@@ -670,7 +669,7 @@ function ReportTableContent({ type, rows }: { type: ReportType; rows: AnyRow[] }
     <>
       <thead>
         <tr>
-          <th scope="col" className="sticky-col">Borrower</th>
+          <th scope="col" className="">Borrower</th>
           <th scope="col">Status</th>
           <th scope="col" className="align-end">Target</th>
           <th scope="col" className="align-end">Disbursed</th>
@@ -683,7 +682,7 @@ function ReportTableContent({ type, rows }: { type: ReportType; rows: AnyRow[] }
       <tbody>
         {rows.map((r, i) => (
           <tr key={`${String(r.loan_id)}-${i}`}>
-            <th scope="row" className="sticky-col">
+            <th scope="row" className="">
               <Link href={`/loans/${r.loan_id}`} className="hover:underline">
                 <KannadaName
                   nameKn={String(r.name_kn ?? "")}

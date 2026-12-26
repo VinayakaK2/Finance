@@ -50,11 +50,49 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     openNewLoanModal,
   } = useAppContext();
 
-  const drawerRef = React.useRef<HTMLDialogElement>(null);
-  const scrollerRef = React.useRef<HTMLDivElement>(null);
-  const sheetRef = React.useRef<HTMLElement>(null);
   const openBtnRef = React.useRef<HTMLButtonElement>(null);
-  const [drawerExpanded, setDrawerExpanded] = React.useState(false);
+  const [drawerState, setDrawerState] = React.useState<{
+    open: boolean;
+    pathname: string;
+  }>({ open: false, pathname });
+
+  // Automatically treated as closed the instant pathname changes (zero effect cascades!)
+  const drawerOpen = drawerState.open && drawerState.pathname === pathname;
+
+  const closeDrawer = React.useCallback(() => {
+    setDrawerState({ open: false, pathname });
+  }, [pathname]);
+
+  const openDrawer = React.useCallback(() => {
+    setDrawerState({ open: true, pathname });
+  }, [pathname]);
+
+  // Close drawer on Escape or resize to desktop breakpoint (lg: 1024px)
+  React.useEffect(() => {
+    if (!drawerOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        closeDrawer();
+        openBtnRef.current?.focus();
+      }
+    };
+    const onResize = () => {
+      if (window.innerWidth >= 1024) {
+        closeDrawer();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("resize", onResize);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("resize", onResize);
+    };
+  }, [drawerOpen, closeDrawer]);
 
   React.useEffect(() => {
     if (!isLoadingAuth && !user) {
@@ -104,80 +142,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [router, openNewLoanModal]);
-
-  const closeDrawer = React.useCallback(() => {
-    const drawer = drawerRef.current;
-    const scroller = scrollerRef.current;
-    if (!drawer || !scroller) return;
-    if (scroller.offsetWidth > 0) {
-      scroller.scrollTo({ left: scroller.offsetWidth, behavior: "auto" });
-    } else {
-      drawer.close();
-      setDrawerExpanded(false);
-    }
-  }, []);
-
-  React.useEffect(() => {
-    const drawer = drawerRef.current;
-    const scroller = scrollerRef.current;
-    const sheet = sheetRef.current;
-    if (!drawer || !scroller || !sheet) return;
-
-    const visibleThreshold = 1 / Math.max(window.innerWidth, 1);
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const entry = entries.at(-1);
-        if (!entry) return;
-        if (entry.intersectionRatio < visibleThreshold && drawer.open) {
-          drawer.close();
-          setDrawerExpanded(false);
-        } else if (entry.intersectionRatio >= 0.99) {
-          setDrawerExpanded(true);
-        }
-      },
-      { root: drawer, threshold: [0, visibleThreshold, 0.99] }
-    );
-    observer.observe(sheet);
-
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape" && drawer.open) {
-        event.preventDefault();
-        closeDrawer();
-      }
-    };
-    const onClose = () => {
-      setDrawerExpanded(false);
-      openBtnRef.current?.focus();
-    };
-    drawer.addEventListener("keydown", onKeyDown);
-    drawer.addEventListener("close", onClose);
-    return () => {
-      observer.disconnect();
-      drawer.removeEventListener("keydown", onKeyDown);
-      drawer.removeEventListener("close", onClose);
-    };
-  }, [closeDrawer]);
-
-  const openDrawer = async () => {
-    const drawer = drawerRef.current;
-    const scroller = scrollerRef.current;
-    if (!drawer || !scroller) return;
-    drawer.showModal();
-    const supportsInitialTarget =
-      typeof CSS !== "undefined" &&
-      typeof CSS.supports === "function" &&
-      CSS.supports("scroll-initial-target", "nearest");
-    if (!supportsInitialTarget) {
-      scroller.scrollTo({
-        left: scroller.offsetWidth,
-        behavior: "instant" as ScrollBehavior,
-      });
-      await new Promise((resolve) =>
-        requestAnimationFrame(() => requestAnimationFrame(resolve))
-      );
-    }
-    scroller.scrollTo({ left: 0, behavior: "auto" });
-  };
 
   const handleSignOut = async () => {
     await logout();
@@ -324,26 +288,24 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
       </aside>
 
-      {/* Mobile Slide-Out Navigation Drawer (native <dialog> + scroll snap) */}
-      <dialog
-        ref={drawerRef}
-        id="mobile-nav-drawer"
-        aria-label="Navigation drawer"
-        className="nav-drawer lg:hidden"
-        onClick={(e) => {
-          if (sheetRef.current && !sheetRef.current.contains(e.target as Node)) {
-            closeDrawer();
-          }
-        }}
-        onCancel={(e) => {
-          if (e.cancelable) {
-            e.preventDefault();
-            closeDrawer();
-          }
-        }}
-      >
-        <div ref={scrollerRef} className="nav-drawer-scroller">
-          <nav ref={sheetRef} aria-label="Primary" className="nav-drawer-sheet">
+      {/* Mobile / Tablet Navigation Drawer — only mounted when open (never blocks clicks when closed!) */}
+      {drawerOpen ? (
+        <div
+          id="mobile-nav-drawer"
+          className="fixed inset-0 z-50 flex lg:hidden"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Navigation drawer"
+        >
+          <div
+            aria-hidden="true"
+            onClick={closeDrawer}
+            className="mobile-drawer-backdrop fixed inset-0 bg-[#0b1220]/55 backdrop-blur-[2px]"
+          />
+          <nav
+            aria-label="Primary"
+            className="mobile-drawer-panel relative z-10 flex h-full w-[min(286px,84dvw)] flex-col border-r border-[var(--color-sidebar-border)] bg-[var(--color-sidebar-bg)] text-[#f8fafc] shadow-2xl"
+          >
             <div className="flex items-center justify-between border-b border-white/[0.07] px-4 py-3.5">
               {brandHeader}
               <button
@@ -356,15 +318,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <X className="h-5 w-5" aria-hidden="true" />
               </button>
             </div>
-            <div
-              className="flex-1 overflow-y-auto"
-              onClick={(e) => {
-                if ((e.target as HTMLElement).closest("a")) {
-                  closeDrawer();
-                }
-              }}
-            >
-              {navLinksElement()}
+            <div className="flex-1 overflow-y-auto">
+              {navLinksElement(closeDrawer)}
             </div>
             <div className="space-y-2.5 border-t border-white/[0.07] p-4">
               <Button
@@ -393,17 +348,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </div>
           </nav>
         </div>
-      </dialog>
+      ) : null}
 
       {/* Main Column */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-20 flex h-[60px] items-center justify-between gap-3 border-b border-[var(--color-border-subtle)]/80 bg-white/85 px-4 backdrop-blur-md sm:px-7">
+        <header className="sticky top-0 z-20 flex h-[60px] items-center justify-between gap-3 border-b border-[var(--color-border-subtle)]/80 bg-white/85 px-3 backdrop-blur-md sm:px-5 lg:px-6">
           <div className="flex items-center gap-3 min-w-0">
             <button
               ref={openBtnRef}
               type="button"
               aria-label="Menu"
-              aria-expanded={drawerExpanded}
+              aria-expanded={drawerOpen}
               aria-controls="mobile-nav-drawer"
               onClick={openDrawer}
               className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--color-border-subtle)] bg-white text-[var(--color-text-primary)] shadow-sm lg:hidden cursor-pointer"
@@ -444,7 +399,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-5 sm:px-7 sm:py-7">
+        <main className="mx-auto w-full max-w-[1440px] flex-1 px-3 py-4 sm:px-5 sm:py-6 lg:px-6">
           <div key={pathname} className="animate-fade-in">
             {children}
           </div>

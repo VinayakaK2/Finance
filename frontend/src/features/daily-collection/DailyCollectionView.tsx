@@ -150,10 +150,10 @@ const DailyCollectionRow = React.memo(function DailyCollectionRow({
 
   return (
     <tr className={trClass}>
-      <td className="num text-xs text-[var(--color-text-muted)] w-10">
+      <td className="num text-xs text-[var(--color-text-muted)] w-8">
         {index + 1}
       </td>
-      <th scope="row" className="sticky-col min-w-[136px] sm:min-w-[152px]">
+      <th scope="row" className="min-w-0">
         <Link
           href={`/loans/${row.loan_id}`}
           className="hover:underline focus-visible:underline"
@@ -165,30 +165,31 @@ const DailyCollectionRow = React.memo(function DailyCollectionRow({
           />
         </Link>
       </th>
-      <td className="align-end font-medium whitespace-nowrap">
+      <td data-label="Loan:" className="align-end font-medium whitespace-nowrap">
         <InrAmount value={row.loan_amount} />
       </td>
-      <td className="num whitespace-nowrap text-xs text-[var(--color-text-secondary)]">
+      <td data-label="Date:" className="num whitespace-nowrap text-xs text-[var(--color-text-secondary)]">
         {formatDateIst(row.loan_date)}
       </td>
-      <td className="align-end text-xs text-[var(--color-text-muted)] whitespace-nowrap">
+      <td data-label="Def:" className="align-end text-xs text-[var(--color-text-muted)] whitespace-nowrap">
         <InrAmount value={row.default_daily_amount} />
       </td>
-      <td className="align-end min-w-[152px]">
+      <td data-label="Today:" className="align-end whitespace-nowrap">
         {draft.saveState === "recorded" || draft.saveState === "saved" ? (
-          <span className="num text-sm font-semibold text-[var(--color-text-primary)]">
+          <span className="num font-semibold text-[var(--color-text-primary)]">
             <InrAmount value={paiseToWireString(currentPaise)} />
           </span>
         ) : (
-          <div className="flex flex-col items-end gap-1">
+          <div className="flex flex-col items-end gap-1 max-sm:items-start">
             <div className="flex items-center gap-1">
               <Button
                 variant="icon"
+                className="h-7 w-7 max-sm:h-8 max-sm:w-8"
                 disabled={isLocked || !canDecrement}
                 aria-label={`Subtract ${formatInr(row.default_daily_amount)} for ${displayName}`}
                 onClick={() => onDecrement(row.loan_id)}
               >
-                <Minus className="h-3.5 w-3.5" aria-hidden="true" />
+                <Minus className="h-3 w-3" aria-hidden="true" />
               </Button>
               <MoneyInput
                 compact
@@ -208,15 +209,16 @@ const DailyCollectionRow = React.memo(function DailyCollectionRow({
                 disabled={isLocked || draft.status === "NOT_PAID"}
                 aria-label={`Collection amount in rupees for ${displayName}`}
                 aria-invalid={isOverpayment || isInvalidAmount}
-                className="w-[82px] max-sm:w-[76px]"
+                className="w-[74px] max-sm:w-[72px]"
               />
               <Button
                 variant="icon"
+                className="h-7 w-7 max-sm:h-8 max-sm:w-8"
                 disabled={isLocked || draft.status === "NOT_PAID"}
                 aria-label={`Add ${formatInr(row.default_daily_amount)} for ${displayName}`}
                 onClick={() => onIncrement(row.loan_id)}
               >
-                <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                <Plus className="h-3 w-3" aria-hidden="true" />
               </Button>
             </div>
             {isInvalidAmount ? (
@@ -224,25 +226,25 @@ const DailyCollectionRow = React.memo(function DailyCollectionRow({
                 Enter &gt; ₹0 or mark Not Paid
               </p>
             ) : isOverpayment ? (
-              <div className="flex items-center gap-1.5 text-[11px] font-medium text-[var(--color-err-text)]">
-                <span>Exceeds rem. {formatInr(row.remaining)}</span>
+              <div className="flex items-center gap-1 text-[11px] font-medium text-[var(--color-err-text)]">
+                <span>Exceeds {formatInr(row.remaining)}</span>
                 <button
                   type="button"
                   onClick={() => onSetToRemaining(row.loan_id)}
                   className="underline cursor-pointer"
                 >
-                  Set {formatInr(row.remaining)}
+                  Set
                 </button>
               </div>
             ) : null}
           </div>
         )}
       </td>
-      <td className="num whitespace-nowrap text-xs text-[var(--color-text-secondary)]">
+      <td data-label="Last Paid:" className="num whitespace-nowrap text-xs text-[var(--color-text-secondary)]">
         {row.last_paid_date ? formatDateIst(row.last_paid_date) : "—"}
       </td>
-      <td className="min-w-[136px] whitespace-nowrap">
-        <div className="flex items-center gap-1.5">
+      <td className="whitespace-nowrap">
+        <div className="flex flex-wrap items-center gap-1">
           <PaymentStatusBadge status={draft.status} />
           {draft.saveState === "pending" || draft.saveState === "failed" ? (
             <Button
@@ -258,8 +260,8 @@ const DailyCollectionRow = React.memo(function DailyCollectionRow({
               onClick={() => onToggleNotPaid(row.loan_id)}
               className={
                 draft.status === "NOT_PAID"
-                  ? "border-[var(--color-warn-border)] text-[var(--color-warn-text)]"
-                  : "border border-[#cbd5e1] text-[var(--color-text-secondary)]"
+                  ? "h-7 px-2 border-[var(--color-warn-border)] text-[var(--color-warn-text)]"
+                  : "h-7 px-2 border border-[#cbd5e1] text-[var(--color-text-secondary)]"
               }
             >
               {draft.status === "NOT_PAID" ? "Undo" : "Not Paid"}
@@ -267,9 +269,9 @@ const DailyCollectionRow = React.memo(function DailyCollectionRow({
           ) : null}
         </div>
       </td>
-      <td className="min-w-[144px] whitespace-nowrap pr-4">
+      <td className="whitespace-nowrap">
         <div className="flex flex-col items-start gap-1">
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-1.5">
             <SaveStateBadge state={draft.saveState} />
             {(draft.saveState === "recorded" || draft.saveState === "saved") &&
             draft.savedEntry ? (
@@ -1061,17 +1063,14 @@ export function DailyCollectionView() {
       ) : (
         <LedgerTableShell
           caption="Daily Collection fast-entry ledger"
-          minWidth="980px"
           busy={dailyQuery.isFetching && !isQueueBusy}
         >
           <thead>
             <tr>
-              <th scope="col" className="w-10">
+              <th scope="col" className="w-8">
                 #
               </th>
-              <th scope="col" className="sticky-col min-w-[136px] sm:min-w-[152px]">
-                Borrower
-              </th>
+              <th scope="col">Borrower</th>
               <th scope="col" className="align-end">
                 Loan Amount
               </th>
@@ -1118,11 +1117,11 @@ export function DailyCollectionView() {
         </LedgerTableShell>
       )}
 
-      {/* Sticky Bottom Submit Footer Bar */}
+      {/* Bottom Submit Footer Bar (sticky so it never covers short lists on landscape phones) */}
       {rows.length > 0 ? (
         <div
-          className="fixed bottom-0 left-0 right-0 z-30 border-t border-[var(--color-border-subtle)] bg-white/92 px-4 py-3.5 shadow-[var(--shadow-dock)] backdrop-blur-md lg:left-[248px]"
-          style={{ paddingBottom: "max(0.875rem, env(safe-area-inset-bottom))" }}
+          className="sticky bottom-0 z-20 -mx-3 rounded-t-xl border border-[var(--color-border-card)] bg-white/95 px-4 py-3 shadow-[var(--shadow-dock)] backdrop-blur-md sm:-mx-5 lg:-mx-6 lg:rounded-none lg:border-x-0 lg:border-b-0"
+          style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}
         >
           <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-end gap-3">
             <div className="flex items-center gap-2 max-sm:w-full">
